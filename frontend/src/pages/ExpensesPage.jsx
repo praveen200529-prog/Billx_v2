@@ -7,6 +7,7 @@ import {
 } from 'recharts';
 import { DollarSign, Plus, X, TrendingDown, Package, Wrench, Users, Truck, AlertTriangle, Zap } from 'lucide-react';
 import QuickExpenseModal from '../components/QuickExpenseModal';
+import DataFreshnessIndicator from '../components/DataFreshnessIndicator';
 
 const EXPENSE_TYPE_COLORS = {
   material:  '#4E79A7',
@@ -54,6 +55,7 @@ export default function ExpensesPage() {
   const [expenses, setExpenses] = useState([]);
   const [summary,  setSummary]  = useState([]);
   const [typeSummary, setTypeSummary] = useState([]);
+  const [freqData, setFreqData] = useState(null);
   const [boqItems, setBoqItems] = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [showAdd,  setShowAdd]  = useState(false);
@@ -69,15 +71,17 @@ export default function ExpensesPage() {
 
   const load = () => {
     setLoading(true);
-    const params = typeFilter ? `?expense_type=${typeFilter}` : '';
+    const q = typeFilter ? `?expense_type=${typeFilter}` : '';
     Promise.all([
-      api.get(`/projects/${id}/expenses${params}`),
+      api.get(`/projects/${id}/expenses${q}`),
       api.get(`/projects/${id}/boq`).catch(() => ({ data: { data: [] } })),
-    ]).then(([expRes, boqRes]) => {
+      api.get(`/projects/${id}/data-frequency`).catch(() => ({ data: { data: null } }))
+    ]).then(([expRes, boqRes, freqRes]) => {
       setExpenses(expRes.data.data || []);
       setSummary(expRes.data.summary || []);
       setTypeSummary(expRes.data.type_summary || []);
       setBoqItems(boqRes.data.data || []);
+      setFreqData(freqRes.data.data);
     }).finally(() => setLoading(false));
   };
 
@@ -159,7 +163,16 @@ export default function ExpensesPage() {
       {pieData.length > 0 && (
         <div className="section-card mb-16" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, alignItems: 'center' }}>
           <div>
-            <div className="section-title mb-16"><DollarSign /> Expense Breakdown by Type</div>
+            <div className="section-title mb-16"><Zap /> Expense Breakdown by Type</div>
+            <DataFreshnessIndicator
+              lastUpdatedAt={freqData?.module_summary?.expenses?.last_updated}
+              lastEventType={freqData?.module_summary?.expenses?.last_event}
+              updatedBy={freqData?.last_updated_by}
+              eventCount={freqData?.module_summary?.expenses?.count || 0}
+              module="Expenses"
+              events={(freqData?.events || []).filter(e => e.affected_module === 'expenses')}
+              compact
+            />
             {typeSummary.map(s => (
               <div key={s.expense_type} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

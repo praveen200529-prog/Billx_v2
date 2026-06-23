@@ -2,6 +2,7 @@ const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../db');
 const { verifyToken } = require('../middleware/auth');
+const { logDataEvent } = require('../services/eventLogger');
 
 const router = express.Router();
 
@@ -127,6 +128,17 @@ router.post('/:id/ra-bills', verifyToken, async (req, res) => {
        ipc_number||null, prepared_by||null, submitted_to||null]
     );
     res.status(201).json({ success: true, ra_bill_id });
+
+    // Log data event
+    try {
+      await logDataEvent(db, req.params.id, 'manual_ra_bill', 'ra_bill', {
+        description: `Created RA Bill RA-${ra_number} — Basic ₹${basic}, Net ₹${net_pay}`,
+        ra_bill_number: ra_number,
+        amount_after: net_pay,
+        performed_by: req.user.user_id,
+        event_source: 'Manual Entry'
+      });
+    } catch (e) { /* never break main flow */ }
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -290,6 +302,17 @@ router.post('/:id/ra-bills/full', verifyToken, async (req, res) => {
     await conn.commit();
     conn.release();
     res.status(201).json({ success: true, ra_bill_id });
+
+    // Log data event
+    try {
+      await logDataEvent(db, projectId, 'manual_ra_bill', 'ra_bill', {
+        description: `Created full RA Bill RA-${ra_number} — ${boq_items.length} BOQ items, Basic ₹${basic}`,
+        ra_bill_number: ra_number,
+        amount_after: net_pay,
+        performed_by: req.user.user_id,
+        event_source: 'Manual Entry'
+      });
+    } catch (e) { /* never break main flow */ }
   } catch (err) {
     await conn.rollback();
     conn.release();
@@ -307,6 +330,19 @@ router.put('/:id', verifyToken, async (req, res) => {
       [stage, submitted_date||null, rejection_amount||0, rejection_reason||null, req.params.id]
     );
     res.json({ success: true });
+
+    // Log stage change event
+    try {
+      const [billRow] = await db.execute('SELECT project_id, ra_number FROM ra_bills WHERE ra_bill_id = ?', [req.params.id]);
+      if (billRow.length) {
+        await logDataEvent(db, billRow[0].project_id, 'stage_changed', 'ra_bill', {
+          description: `RA Bill RA-${billRow[0].ra_number} stage changed to ${stage}`,
+          ra_bill_number: billRow[0].ra_number,
+          performed_by: req.user.user_id,
+          event_source: 'Stage Update'
+        });
+      }
+    } catch (e) { /* never break main flow */ }
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -337,6 +373,21 @@ router.put('/:id/payment', verifyToken, async (req, res) => {
       [payment_received, payment_date, payment_received, req.params.id]
     );
     res.json({ success: true });
+
+    // Log payment event
+    try {
+      const [billRow] = await db.execute('SELECT project_id, ra_number, payment_received AS old_payment FROM ra_bills WHERE ra_bill_id = ?', [req.params.id]);
+      if (billRow.length) {
+        await logDataEvent(db, billRow[0].project_id, 'payment_recorded', 'payments', {
+          description: `Payment recorded for RA-${billRow[0].ra_number}: ₹${payment_received}`,
+          ra_bill_number: billRow[0].ra_number,
+          amount_before: parseFloat(billRow[0].old_payment) || 0,
+          amount_after: parseFloat(payment_received) || 0,
+          performed_by: req.user.user_id,
+          event_source: 'Payment Update'
+        });
+      }
+    } catch (e) { /* never break main flow */ }
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

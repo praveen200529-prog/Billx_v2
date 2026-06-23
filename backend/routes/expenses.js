@@ -2,6 +2,7 @@ const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../db');
 const { verifyToken } = require('../middleware/auth');
+const { logDataEvent } = require('../services/eventLogger');
 
 const router = express.Router();
 
@@ -137,6 +138,16 @@ router.post('/:id/expenses', verifyToken, async (req, res) => {
     }
 
     res.status(201).json(response);
+
+    // Log data event
+    try {
+      await logDataEvent(db, req.params.id, 'manual_expense', 'expenses', {
+        description: `Added ${expense_type || 'material'} expense: ₹${newExpenseAmount} — ${description || 'No description'}`,
+        amount_after: newExpenseAmount,
+        performed_by: req.user.user_id,
+        event_source: 'Manual Entry'
+      });
+    } catch (e) { /* never break main flow */ }
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

@@ -9,6 +9,7 @@ import {
   CartesianGrid, Tooltip, Cell
 } from 'recharts';
 import { Search, X, Filter, Activity, Ruler, DollarSign } from 'lucide-react';
+import DataFreshnessIndicator from '../components/DataFreshnessIndicator';
 
 const FILTER_TABS = [
   { key: 'all',         label: 'All' },
@@ -38,15 +39,18 @@ export default function BOQPage() {
 
   const [summary, setSummary] = useState(null);
   const [progressItem, setProgressItem] = useState(null);
+  const [freqData, setFreqData] = useState(null);
 
   useEffect(() => {
     setLoading(true);
     Promise.all([
       api.get(`/projects/${id}/boq`),
       api.get(`/projects/${id}/boq/summary`),
-    ]).then(([boqRes, sumRes]) => {
+      api.get(`/projects/${id}/data-frequency`).catch(() => ({ data: { data: null } })),
+    ]).then(([boqRes, sumRes, freqRes]) => {
       setItems(boqRes.data.data || []);
       setSummary(sumRes.data.data);
+      setFreqData(freqRes.data.data);
     }).finally(() => setLoading(false));
   }, [id]);
 
@@ -140,6 +144,15 @@ export default function BOQPage() {
       )}
 
       <div className="section-card">
+        {/* Freshness indicator */}
+        <DataFreshnessIndicator
+          lastUpdatedAt={freqData?.module_summary?.boq?.last_updated}
+          lastEventType={freqData?.module_summary?.boq?.last_event}
+          updatedBy={freqData?.last_updated_by}
+          eventCount={freqData?.module_summary?.boq?.count || 0}
+          module="BOQ"
+          events={(freqData?.events || []).filter(e => e.affected_module === 'boq')}
+        />
         {/* Filter Tabs */}
         <div className="tab-list">
           {FILTER_TABS.map(t => (

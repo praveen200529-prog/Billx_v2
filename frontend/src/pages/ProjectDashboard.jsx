@@ -18,6 +18,7 @@ import {
   Check, MoreVertical, Edit2
 } from 'lucide-react';
 import AnimatedCounter from '../components/AnimatedCounter';
+import DataFreshnessIndicator, { formatIST, getFreshnessColor, EVENT_LABELS } from '../components/DataFreshnessIndicator';
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
@@ -47,6 +48,7 @@ export default function ProjectDashboard() {
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState(new Date().toISOString().split('T')[0]);
   const [paymentSaving, setPaymentSaving] = useState(false);
+  const [freqData, setFreqData] = useState(null);
 
   const handleRecordPayment = async () => {
     if (!paymentModal || !paymentAmount) return;
@@ -76,11 +78,13 @@ export default function ProjectDashboard() {
     setLoading(true);
     Promise.all([
       api.get(`/projects/${id}/dashboard`),
-      api.get(`/projects/${id}/budget`)
+      api.get(`/projects/${id}/budget`),
+      api.get(`/projects/${id}/data-frequency`).catch(() => ({ data: { data: null } }))
     ])
-      .then(([dashboardRes, budgetRes]) => {
+      .then(([dashboardRes, budgetRes, freqRes]) => {
         setData(dashboardRes.data.data);
         setBudgetData(budgetRes.data.data);
+        setFreqData(freqRes.data.data);
       })
       .catch(e => setError(e.response?.data?.error || 'Failed to load project'))
       .finally(() => setLoading(false));
@@ -204,27 +208,51 @@ export default function ProjectDashboard() {
         </div>
       </div>
 
+      {/* Data Status Banner */}
+      {freqData && freqData.last_updated_at && (
+        <div className="data-status-banner stagger-2">
+          <div className="data-status-left">
+            <div className="freshness-dot" style={{ background: getFreshnessColor(freqData.last_updated_at) }} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-primary)', fontWeight: 500 }}>
+                Last updated: {formatIST(freqData.last_updated_at)} · {EVENT_LABELS[freqData.last_event_type] || 'Update'} by {freqData.last_updated_by || 'System'}
+              </div>
+              {freqData.last_event_description && (
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1 }}>{freqData.last_event_description}</div>
+              )}
+            </div>
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
+            {freqData.total_events} event{freqData.total_events !== 1 ? 's' : ''} recorded
+          </div>
+        </div>
+      )}
+
       {/* Metric Cards (Animated) */}
       <div className="kpi-grid kpi-grid-4 mb-24">
         <div className="kpi-card green stagger-2">
           <div className="kpi-icon green" style={{ width: 32, height: 32, marginBottom: 8 }}><Wallet size={16} /></div>
           <div className="kpi-label">Contract Value</div>
           <div className="kpi-value green"><AnimatedCounter value={project.contract_value} isCurrency={true} /></div>
+          {freqData?.last_updated_at && <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>as of {formatIST(freqData.last_updated_at).split(',')[0]}</div>}
         </div>
         <div className="kpi-card amber stagger-3">
           <div className="kpi-icon amber" style={{ width: 32, height: 32, marginBottom: 8 }}><TrendingUp size={16} /></div>
           <div className="kpi-label">Executed Amount</div>
           <div className="kpi-value amber"><AnimatedCounter value={execution.amount_upto_date} isCurrency={true} /></div>
+          {freqData?.module_summary?.ra_bill?.last_updated && <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>as of {formatIST(freqData.module_summary.ra_bill.last_updated).split(',')[0]}</div>}
         </div>
         <div className="kpi-card purple stagger-4">
           <div className="kpi-icon purple" style={{ width: 32, height: 32, marginBottom: 8 }}><DollarSign size={16} /></div>
           <div className="kpi-label">Payment Received</div>
           <div className="kpi-value purple"><AnimatedCounter value={billing.payment_received} isCurrency={true} /></div>
+          {freqData?.module_summary?.payments?.last_updated && <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>as of {formatIST(freqData.module_summary.payments.last_updated).split(',')[0]}</div>}
         </div>
         <div className="kpi-card red stagger-5">
           <div className="kpi-icon red" style={{ width: 32, height: 32, marginBottom: 8 }}><AlertCircle size={16} /></div>
           <div className="kpi-label">Pending Payment</div>
           <div className="kpi-value red"><AnimatedCounter value={billing.pending_payment} isCurrency={true} /></div>
+          {freqData?.module_summary?.payments?.last_updated && <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>as of {formatIST(freqData.module_summary.payments.last_updated).split(',')[0]}</div>}
         </div>
       </div>
 
@@ -559,6 +587,14 @@ export default function ProjectDashboard() {
 
         {ra_progression.length > 0 ? (
           <>
+            <DataFreshnessIndicator
+              lastUpdatedAt={freqData?.module_summary?.ra_bill?.last_updated}
+              lastEventType={freqData?.module_summary?.ra_bill?.last_event}
+              updatedBy={freqData?.last_updated_by}
+              eventCount={freqData?.module_summary?.ra_bill?.count || 0}
+              module="RA Bills"
+              events={(freqData?.events || []).filter(e => e.affected_module === 'ra_bill')}
+            />
             <div className="chart-container">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 16, left: 16, bottom: 8 }}>

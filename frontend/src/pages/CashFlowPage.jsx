@@ -7,14 +7,22 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend
 } from 'recharts';
 import { TrendingUp, TrendingDown, DollarSign, Activity } from 'lucide-react';
+import DataFreshnessIndicator from '../components/DataFreshnessIndicator';
 
 export default function CashFlowPage() {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [freqData, setFreqData] = useState(null);
 
   useEffect(() => {
-    api.get(`/analytics/project/${id}/cashflow`).then(r => setData(r.data.data)).finally(() => setLoading(false));
+    Promise.all([
+      api.get(`/analytics/project/${id}/cashflow`),
+      api.get(`/projects/${id}/data-frequency`).catch(() => ({ data: { data: null } }))
+    ]).then(([cfRes, freqRes]) => {
+      setData(cfRes.data.data);
+      setFreqData(freqRes.data.data);
+    }).finally(() => setLoading(false));
   }, [id]);
 
   if (loading) return <div style={{ padding: 32, textAlign: 'center' }}><div className="loader" /></div>;
@@ -73,6 +81,15 @@ export default function CashFlowPage() {
         <>
           <div className="section-card mb-16">
             <div className="section-title mb-16"><Activity /> Cash Inflow vs Outflow</div>
+            <DataFreshnessIndicator
+              lastUpdatedAt={freqData?.module_summary?.payments?.last_updated}
+              lastEventType={freqData?.module_summary?.payments?.last_event}
+              updatedBy={freqData?.last_updated_by}
+              eventCount={freqData?.module_summary?.payments?.count || 0}
+              module="Cash Flow"
+              events={(freqData?.events || []).filter(e => e.affected_module === 'payments')}
+              compact
+            />
             <div className="chart-container">
               <ResponsiveContainer>
                 <BarChart data={timelineData}>

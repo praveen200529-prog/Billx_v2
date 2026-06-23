@@ -2,6 +2,7 @@ const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const db = require('../db');
 const { verifyToken } = require('../middleware/auth');
+const { logDataEvent } = require('../services/eventLogger');
 
 const router = express.Router();
 
@@ -70,6 +71,19 @@ router.post('/:id/boq', verifyToken, async (req, res) => {
        planned_quantity, unit_rate, category||null, phase||null, is_non_boq||0]
     );
     res.status(201).json({ success: true, boq_id });
+
+    // Log data event (after response to not delay)
+    try {
+      const pQty = parseFloat(planned_quantity) || 0;
+      const uRate = parseFloat(unit_rate) || 0;
+      await logDataEvent(db, req.params.id, 'manual_boq_entry', 'boq', {
+        description: `Added BOQ item ${item_code}: ${description} — ${pQty} ${unit} @ ₹${uRate}`,
+        boq_item_code: item_code,
+        amount_after: pQty * uRate,
+        performed_by: req.user.user_id,
+        event_source: 'Manual Entry'
+      });
+    } catch (e) { /* never break main flow */ }
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ success: false, error: 'Item code already exists in this project' });
@@ -240,6 +254,18 @@ router.post('/:id/boq/:boqId/quick-update', verifyToken, async (req, res) => {
       'SELECT * FROM v_boq_progress WHERE boq_id = ?', [boqId]
     );
     res.json({ success: true, data: progress[0] });
+
+    // Log data event
+    try {
+      await logDataEvent(db, projectId, 'boq_updated', 'boq', {
+        description: `Quick-update BOQ item: executed qty set to ${execQty}`,
+        boq_item_code: boq.item_code || boqId,
+        quantity_after: execQty,
+        amount_after: newAmount,
+        performed_by: req.user.user_id,
+        event_source: 'Quick Update'
+      });
+    } catch (e) { /* never break main flow */ }
   } catch (err) {
     await conn.rollback();
     conn.release();

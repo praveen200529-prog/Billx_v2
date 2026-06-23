@@ -37,6 +37,7 @@ const budgetRoutes        = require('./routes/budget');
 const dailyLogsRoutes     = require('./routes/dailyLogs');
 const attachmentRoutes    = require('./routes/attachments');
 const pdfExportRoutes     = require('./routes/pdfExport');
+const dataFrequencyRoutes = require('./routes/dataFrequency');
 
 app.use('/api/auth',          authRoutes);
 app.use('/api/organizations', organizationRoutes);
@@ -55,6 +56,7 @@ app.use('/api/admin',         adminRoutes);
 app.use('/api/projects',      dailyLogsRoutes);
 app.use('/api/attachments',   attachmentRoutes);
 app.use('/api/projects',      pdfExportRoutes);
+app.use('/api/projects',      dataFrequencyRoutes);
 
 // ── Health check ─────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
