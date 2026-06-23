@@ -1,0 +1,36 @@
+# Exclude non-code files that require LLM API keys
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.ico
+*.pdf
+*.docx
+*.xlsx
+*.xls
+*.md
+*.txt
+*.html
+*.rst
+*.yaml
+*.yml
+
+# Exclude test data and generated files
+test_data/
+graphify-out/
+
+# Exclude temporary/generated backend files
+backend/uploads/
+backend/fix_passwords*.js
+backend/test_*.js
+backend/analyze_budget.js
+database.sql
+database_backup.sql
+generate_large_test_data.js
+generate_budget.js
+analyze_budget.js
+
+# Exclude node_modules (already in .gitignore)
+node_modules/

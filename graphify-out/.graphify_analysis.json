@@ -1,0 +1,507 @@
+{
+  "communities": {
+    "0": [
+      "api_axios",
+      "api_axios_api",
+      "components_boqtable",
+      "components_boqtable_boqtable",
+      "components_boqtable_status_class",
+      "components_kpicard",
+      "components_kpicard_fmt",
+      "components_kpicard_fmtfull",
+      "components_kpicard_fmtnum",
+      "components_kpicard_kpicard",
+      "components_organizationmodal",
+      "components_organizationmodal_organizationmodal",
+      "components_progressdonut",
+      "components_progressdonut_colors",
+      "components_progressdonut_progressdonut",
+      "components_rabillsummary",
+      "components_rabillsummary_rabillsummary",
+      "components_sandwichview",
+      "components_sandwichview_sandwichview",
+      "components_sidebar",
+      "components_sidebar_sidebar",
+      "pages_adminpanel",
+      "pages_adminpanel_adminpanel",
+      "pages_analyticspage",
+      "pages_analyticspage_analyticspage",
+      "pages_analyticspage_tooltipstyle",
+      "pages_boqpage",
+      "pages_boqpage_boqpage",
+      "pages_boqpage_filter_tabs",
+      "pages_budgetpage",
+      "pages_budgetpage_budgetpage",
+      "pages_cashflowpage",
+      "pages_cashflowpage_cashflowpage",
+      "pages_createproject",
+      "pages_createproject_createproject",
+      "pages_dashboard",
+      "pages_dashboard_dashboard",
+      "pages_dashboard_status_colors",
+      "pages_editproject",
+      "pages_editproject_editproject",
+      "pages_expensespage",
+      "pages_expensespage_category_colors",
+      "pages_expensespage_category_icons",
+      "pages_expensespage_expensespage",
+      "pages_expensespage_tooltip_style",
+      "pages_importpage",
+      "pages_importpage_importpage",
+      "pages_importpage_steps",
+      "pages_investorpage",
+      "pages_investorpage_investorpage",
+      "pages_loginpage",
+      "pages_loginpage_loginpage",
+      "pages_organizationspage",
+      "pages_organizationspage_organizationspage",
+      "pages_projectdashboard",
+      "pages_projectdashboard_customtooltip",
+      "pages_projectdashboard_projectdashboard",
+      "pages_projectslist",
+      "pages_projectslist_projectslist",
+      "pages_rabilldetail",
+      "pages_rabilldetail_emptymeasurement",
+      "pages_rabilldetail_rabilldetail",
+      "pages_rabillslist",
+      "pages_rabillslist_rabillslist",
+      "src_app",
+      "src_app_app",
+      "src_app_applayout",
+      "src_app_authcontext",
+      "src_app_protectedroute",
+      "src_app_useauth",
+      "src_main"
+    ],
+    "1": [
+      "routes_import",
+      "routes_import_db",
+      "routes_import_excelparser",
+      "routes_import_express",
+      "routes_import_importpipeline",
+      "routes_import_multer",
+      "routes_import_path",
+      "routes_import_router",
+      "routes_import_storage",
+      "routes_import_upload",
+      "routes_import_v4_uuidv4",
+      "routes_import_verifytoken",
+      "services_excelparser",
+      "services_excelparser_extractnumbers",
+      "services_excelparser_extractvalue",
+      "services_excelparser_formatdate",
+      "services_excelparser_parseabstractsheet",
+      "services_excelparser_parseboqsheet",
+      "services_excelparser_parsebudgetexcel",
+      "services_excelparser_parsecelldate",
+      "services_excelparser_parsedate",
+      "services_excelparser_parsefullfile",
+      "services_excelparser_parsemeasurementsheet",
+      "services_excelparser_parsenonboqsheet",
+      "services_excelparser_parsepreview",
+      "services_excelparser_path",
+      "services_excelparser_xlsx",
+      "services_importpipeline",
+      "services_importpipeline_db",
+      "services_importpipeline_excelparser",
+      "services_importpipeline_runbudgetimport",
+      "services_importpipeline_runrabillimport",
+      "services_importpipeline_v4_uuidv4"
+    ],
+    "2": [
+      "backend_db_init",
+      "backend_db_init_db",
+      "backend_db_init_initdatabase",
+      "backend_server",
+      "backend_server_adminroutes",
+      "backend_server_analyticsroutes",
+      "backend_server_app",
+      "backend_server_authroutes",
+      "backend_server_boqroutes",
+      "backend_server_budgetroutes",
+      "backend_server_contractroutes",
+      "backend_server_cors",
+      "backend_server_envlocalpath",
+      "backend_server_expenseroutes",
+      "backend_server_express",
+      "backend_server_fs",
+      "backend_server_importroutes",
+      "backend_server_initdatabase",
+      "backend_server_investorroutes",
+      "backend_server_organizationroutes",
+      "backend_server_path",
+      "backend_server_projectroutes",
+      "backend_server_rabillroutes",
+      "backend_server_uploaddir",
+      "routes_auth",
+      "routes_auth_bcrypt",
+      "routes_auth_db",
+      "routes_auth_express",
+      "routes_auth_jwt",
+      "routes_auth_router",
+      "routes_auth_verifytoken"
+    ],
+    "3": [
+      "frontend_package",
+      "frontend_package_dependencies",
+      "frontend_package_dependencies_axios",
+      "frontend_package_dependencies_lucide_react",
+      "frontend_package_dependencies_react",
+      "frontend_package_dependencies_react_dom",
+      "frontend_package_dependencies_react_router_dom",
+      "frontend_package_dependencies_recharts",
+      "frontend_package_devdependencies",
+      "frontend_package_devdependencies_eslint",
+      "frontend_package_devdependencies_eslint_js",
+      "frontend_package_devdependencies_eslint_plugin_react_hooks",
+      "frontend_package_devdependencies_eslint_plugin_react_refresh",
+      "frontend_package_devdependencies_globals",
+      "frontend_package_devdependencies_types_react",
+      "frontend_package_devdependencies_types_react_dom",
+      "frontend_package_devdependencies_vite",
+      "frontend_package_devdependencies_vitejs_plugin_react",
+      "frontend_package_name",
+      "frontend_package_private",
+      "frontend_package_scripts",
+      "frontend_package_scripts_build",
+      "frontend_package_scripts_dev",
+      "frontend_package_scripts_lint",
+      "frontend_package_scripts_preview",
+      "frontend_package_type",
+      "frontend_package_version"
+    ],
+    "4": [
+      "backend_package",
+      "backend_package_dependencies",
+      "backend_package_dependencies_bcryptjs",
+      "backend_package_dependencies_cors",
+      "backend_package_dependencies_dotenv",
+      "backend_package_dependencies_exceljs",
+      "backend_package_dependencies_express",
+      "backend_package_dependencies_jsonwebtoken",
+      "backend_package_dependencies_multer",
+      "backend_package_dependencies_mysql2",
+      "backend_package_dependencies_uuid",
+      "backend_package_dependencies_xlsx",
+      "backend_package_description",
+      "backend_package_devdependencies",
+      "backend_package_devdependencies_nodemon",
+      "backend_package_main",
+      "backend_package_name",
+      "backend_package_scripts",
+      "backend_package_scripts_dev",
+      "backend_package_scripts_start",
+      "backend_package_version"
+    ],
+    "5": [
+      "routes_analytics",
+      "routes_analytics_analyticsengine",
+      "routes_analytics_db",
+      "routes_analytics_express",
+      "routes_analytics_router",
+      "routes_analytics_verifytoken",
+      "routes_projects",
+      "routes_projects_analyticsengine",
+      "routes_projects_db",
+      "routes_projects_express",
+      "routes_projects_router",
+      "routes_projects_v4_uuidv4",
+      "routes_projects_verifytoken",
+      "services_analyticsengine",
+      "services_analyticsengine_db",
+      "services_analyticsengine_getcashflow",
+      "services_analyticsengine_getprojectanalytics",
+      "services_analyticsengine_getprojectdashboard"
+    ],
+    "6": [
+      "routes_budget",
+      "routes_budget_budgetengine",
+      "routes_budget_checkbudgetstatus",
+      "routes_budget_db",
+      "routes_budget_express",
+      "routes_budget_router",
+      "routes_budget_v4_uuidv4",
+      "routes_budget_verifytoken_requirerole",
+      "services_budgetengine",
+      "services_budgetengine_calculatebudgetitemamounts",
+      "services_budgetengine_db",
+      "services_budgetengine_getbudgetsummary"
+    ],
+    "7": [
+      "middleware_auth",
+      "middleware_auth_db",
+      "middleware_auth_jwt",
+      "middleware_auth_requirerole",
+      "middleware_auth_verifytoken",
+      "routes_admin",
+      "routes_admin_db",
+      "routes_admin_express",
+      "routes_admin_router",
+      "routes_admin_verifytoken_requirerole"
+    ],
+    "8": [
+      "backend_db",
+      "backend_db_envlocalpath",
+      "backend_db_fs",
+      "backend_db_mysql",
+      "backend_db_path",
+      "backend_db_pool",
+      "backend_db_promisepool"
+    ],
+    "9": [
+      "backend_setup_budget_schema",
+      "backend_setup_budget_schema_envlocalpath",
+      "backend_setup_budget_schema_fs",
+      "backend_setup_budget_schema_mysql",
+      "backend_setup_budget_schema_path",
+      "backend_setup_budget_schema_setupbudgetschema"
+    ],
+    "10": [
+      "routes_boq",
+      "routes_boq_db",
+      "routes_boq_express",
+      "routes_boq_router",
+      "routes_boq_v4_uuidv4",
+      "routes_boq_verifytoken"
+    ],
+    "11": [
+      "routes_contracts",
+      "routes_contracts_db",
+      "routes_contracts_express",
+      "routes_contracts_router",
+      "routes_contracts_v4_uuidv4",
+      "routes_contracts_verifytoken"
+    ],
+    "12": [
+      "routes_expenses",
+      "routes_expenses_db",
+      "routes_expenses_express",
+      "routes_expenses_router",
+      "routes_expenses_v4_uuidv4",
+      "routes_expenses_verifytoken"
+    ],
+    "13": [
+      "routes_investors",
+      "routes_investors_db",
+      "routes_investors_express",
+      "routes_investors_router",
+      "routes_investors_v4_uuidv4",
+      "routes_investors_verifytoken"
+    ],
+    "14": [
+      "routes_organizations",
+      "routes_organizations_db",
+      "routes_organizations_express",
+      "routes_organizations_router",
+      "routes_organizations_v4_uuidv4",
+      "routes_organizations_verifytoken"
+    ],
+    "15": [
+      "routes_rabills",
+      "routes_rabills_db",
+      "routes_rabills_express",
+      "routes_rabills_router",
+      "routes_rabills_v4_uuidv4",
+      "routes_rabills_verifytoken"
+    ],
+    "16": [
+      "pages_createrabill",
+      "pages_createrabill_createrabill",
+      "pages_createrabill_emptymeasurement",
+      "pages_createrabill_emptynonboq",
+      "pages_createrabill_steps"
+    ],
+    "17": [
+      "backend_generate_template",
+      "backend_generate_template_generatetemplate",
+      "backend_generate_template_path",
+      "backend_generate_template_xlsx"
+    ],
+    "18": [
+      "backend_generaterabilltemplate",
+      "backend_generaterabilltemplate_createrabilltemplate",
+      "backend_generaterabilltemplate_exceljs",
+      "backend_generaterabilltemplate_path"
+    ],
+    "19": [
+      "backend_generatetemplate",
+      "backend_generatetemplate_createtemplate",
+      "backend_generatetemplate_exceljs",
+      "backend_generatetemplate_path"
+    ],
+    "20": [
+      "generate_beautiful_template",
+      "generate_beautiful_template_createtemplate",
+      "generate_beautiful_template_exceljs",
+      "generate_beautiful_template_path"
+    ],
+    "21": [
+      "generate_test_files",
+      "generate_test_files_createtestfiles",
+      "generate_test_files_exceljs",
+      "generate_test_files_path"
+    ],
+    "22": [
+      "backend_inspect_excel",
+      "backend_inspect_excel_workbook",
+      "backend_inspect_excel_xlsx"
+    ],
+    "23": [
+      "package",
+      "package_dependencies",
+      "package_dependencies_exceljs"
+    ],
+    "24": [
+      "frontend_vercel",
+      "frontend_vercel_rewrites"
+    ],
+    "25": [
+      "frontend_eslint_config"
+    ],
+    "26": [
+      "frontend_vite_config"
+    ]
+  },
+  "cohesion": {
+    "0": 0.07806841046277666,
+    "1": 0.07575757575757576,
+    "2": 0.06451612903225806,
+    "3": 0.07407407407407407,
+    "4": 0.09523809523809523,
+    "5": 0.11764705882352941,
+    "6": 0.16666666666666666,
+    "7": 0.24444444444444444,
+    "8": 0.2857142857142857,
+    "9": 0.3333333333333333,
+    "10": 0.3333333333333333,
+    "11": 0.3333333333333333,
+    "12": 0.3333333333333333,
+    "13": 0.3333333333333333,
+    "14": 0.3333333333333333,
+    "15": 0.3333333333333333,
+    "16": 0.5,
+    "17": 0.5,
+    "18": 0.5,
+    "19": 0.5,
+    "20": 0.5,
+    "21": 0.5,
+    "22": 0.6666666666666666,
+    "23": 0.6666666666666666,
+    "24": 1.0,
+    "25": 1.0,
+    "26": 1.0
+  },
+  "gods": [
+    {
+      "id": "api_axios_api",
+      "label": "api",
+      "degree": 21
+    },
+    {
+      "id": "components_kpicard_fmtfull",
+      "label": "fmtFull()",
+      "degree": 19
+    },
+    {
+      "id": "components_kpicard_fmt",
+      "label": "fmt()",
+      "degree": 15
+    },
+    {
+      "id": "middleware_auth_verifytoken",
+      "label": "verifyToken()",
+      "degree": 13
+    },
+    {
+      "id": "src_app_useauth",
+      "label": "useAuth()",
+      "degree": 8
+    },
+    {
+      "id": "components_kpicard_fmtnum",
+      "label": "fmtNum()",
+      "degree": 6
+    },
+    {
+      "id": "services_excelparser_parseabstractsheet",
+      "label": "parseAbstractSheet()",
+      "degree": 5
+    },
+    {
+      "id": "frontend_package_scripts",
+      "label": "scripts",
+      "degree": 5
+    },
+    {
+      "id": "pages_analyticspage_analyticspage",
+      "label": "AnalyticsPage()",
+      "degree": 4
+    },
+    {
+      "id": "pages_createrabill_createrabill",
+      "label": "CreateRABill()",
+      "degree": 4
+    }
+  ],
+  "surprises": [
+    {
+      "source": "CreateRABill()",
+      "target": "fmt()",
+      "source_files": [
+        "frontend/src/pages/CreateRABill.jsx",
+        "frontend/src/components/KPICard.jsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "CustomTooltip()",
+      "target": "fmtFull()",
+      "source_files": [
+        "frontend/src/pages/ProjectDashboard.jsx",
+        "frontend/src/components/KPICard.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "peripheral node `CustomTooltip()` unexpectedly reaches hub `fmtFull()`"
+    },
+    {
+      "source": "Sidebar()",
+      "target": "useAuth()",
+      "source_files": [
+        "frontend/src/components/Sidebar.jsx",
+        "frontend/src/App.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "Dashboard()",
+      "target": "useAuth()",
+      "source_files": [
+        "frontend/src/pages/Dashboard.jsx",
+        "frontend/src/App.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "LoginPage()",
+      "target": "useAuth()",
+      "source_files": [
+        "frontend/src/pages/LoginPage.jsx",
+        "frontend/src/App.jsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

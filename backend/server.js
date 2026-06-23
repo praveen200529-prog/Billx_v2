@@ -34,6 +34,9 @@ const investorRoutes      = require('./routes/investors');
 const expenseRoutes       = require('./routes/expenses');
 const adminRoutes         = require('./routes/admin');
 const budgetRoutes        = require('./routes/budget');
+const dailyLogsRoutes     = require('./routes/dailyLogs');
+const attachmentRoutes    = require('./routes/attachments');
+const pdfExportRoutes     = require('./routes/pdfExport');
 
 app.use('/api/auth',          authRoutes);
 app.use('/api/organizations', organizationRoutes);
@@ -49,6 +52,9 @@ app.use('/api/investors',     investorRoutes);
 app.use('/api/projects',      investorRoutes);
 app.use('/api/projects',      expenseRoutes);
 app.use('/api/admin',         adminRoutes);
+app.use('/api/projects',      dailyLogsRoutes);
+app.use('/api/attachments',   attachmentRoutes);
+app.use('/api/projects',      pdfExportRoutes);
 
 // ── Health check ─────────────────────────────────────────────
 app.get('/api/health', (req, res) => {

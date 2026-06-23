@@ -6,6 +6,7 @@ import KPICard from '../components/KPICard';
 import ProgressDonut from '../components/ProgressDonut';
 import BOQTable from '../components/BOQTable';
 import SandwichView from '../components/SandwichView';
+import SmartAlerts from '../components/SmartAlerts';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, Cell
@@ -13,8 +14,10 @@ import {
 import {
   FileText, TrendingUp, Wallet, DollarSign, AlertCircle,
   BarChart3, ListChecks, Upload, ChevronRight, Shield, Percent,
-  Building2, Calendar, Hash, TrendingDown, FileSpreadsheet
+  Building2, Calendar, Hash, TrendingDown, FileSpreadsheet, CreditCard, X, ClipboardList, Download,
+  Check, MoreVertical, Edit2
 } from 'lucide-react';
+import AnimatedCounter from '../components/AnimatedCounter';
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
@@ -40,6 +43,34 @@ export default function ProjectDashboard() {
   const [budgetData, setBudgetData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [paymentModal, setPaymentModal] = useState(null);
+  const [paymentAmount, setPaymentAmount] = useState('');
+  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().split('T')[0]);
+  const [paymentSaving, setPaymentSaving] = useState(false);
+
+  const handleRecordPayment = async () => {
+    if (!paymentModal || !paymentAmount) return;
+    setPaymentSaving(true);
+    try {
+      await api.put(`/ra-bills/${paymentModal.ra_bill_id}/payment`, {
+        payment_received: parseFloat(paymentAmount),
+        payment_date: paymentDate
+      });
+      // Refresh dashboard data
+      const [dashboardRes, budgetRes] = await Promise.all([
+        api.get(`/projects/${id}/dashboard`),
+        api.get(`/projects/${id}/budget`)
+      ]);
+      setData(dashboardRes.data.data);
+      setBudgetData(budgetRes.data.data);
+      setPaymentModal(null);
+      setPaymentAmount('');
+    } catch (err) {
+      alert(err.response?.data?.error || 'Failed to record payment');
+    } finally {
+      setPaymentSaving(false);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -56,8 +87,12 @@ export default function ProjectDashboard() {
   }, [id]);
 
   if (loading) return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
-      <div className="loader" style={{ width: 40, height: 40 }} />
+    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div className="skeleton-card skeleton-block" style={{ height: 200, borderRadius: 'var(--radius-lg)' }}></div>
+      <div className="kpi-grid kpi-grid-4">
+        {[1,2,3,4].map(i => <div key={i} className="skeleton-card skeleton-block" style={{ height: 120 }}></div>)}
+      </div>
+      <div className="skeleton-card skeleton-block" style={{ height: 300, borderRadius: 'var(--radius-lg)' }}></div>
     </div>
   );
 
@@ -93,103 +128,242 @@ export default function ProjectDashboard() {
 
   return (
     <div className="fade-in">
-      {/* ── Section A: Hero Banner ─────────────────────────────── */}
-      <div className="hero-banner">
-        <div className="hero-top">
+      {/* ── Section A: Detail Header & Tab Navigation ─────────────────────────────── */}
+      <div className="zoho-detail-header stagger-1">
+        <div className="zoho-header-top">
           <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-              <span className="mono" style={{ fontSize: 12, color: 'var(--amber)', background: 'var(--amber-glow)', padding: '2px 8px', borderRadius: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <span className="mono" style={{ fontSize: 12, color: 'var(--amber)', background: 'var(--amber-glow)', padding: '4px 8px', borderRadius: 4 }}>
                 {project.project_code}
               </span>
-              <span className={`badge ${project.status === 'ongoing' ? 'badge-green' : 'badge-amber'}`}>
-                {project.status}
-              </span>
-              <button 
-                className="btn btn-ghost btn-sm" 
-                onClick={() => navigate(`/projects/${id}/edit`)}
-                style={{ padding: '2px 8px', height: 'auto', fontSize: 11 }}
-              >
-                Edit
-              </button>
-              <button 
-                className="btn btn-ghost btn-sm" 
-                onClick={handleDeleteProject}
-                style={{ padding: '2px 8px', height: 'auto', fontSize: 11, color: 'var(--red)', borderColor: 'rgba(239,68,68,0.2)' }}
-              >
-                Delete
-              </button>
+              <div className="status-stepper" style={{ marginLeft: 16 }}>
+                <div className={`step-item ${project.status === 'planned' || project.status === 'ongoing' || project.status === 'completed' ? 'completed' : ''}`}>
+                  <div className="step-dot"><Check size={10} /></div>
+                  Planned
+                </div>
+                <div className={`step-line ${project.status === 'ongoing' || project.status === 'completed' ? 'completed' : ''}`}></div>
+                <div className={`step-item ${project.status === 'ongoing' ? 'active' : project.status === 'completed' ? 'completed' : ''}`}>
+                  <div className="step-dot">{project.status === 'completed' ? <Check size={10} /> : '2'}</div>
+                  Ongoing
+                </div>
+                <div className={`step-line ${project.status === 'completed' ? 'completed' : ''}`}></div>
+                <div className={`step-item ${project.status === 'completed' ? 'completed' : ''}`}>
+                  <div className="step-dot">{project.status === 'completed' ? <Check size={10} /> : '3'}</div>
+                  Completed
+                </div>
+              </div>
             </div>
-            <div className="hero-project-name">{project.project_name}</div>
-            <div className="hero-meta">
+            
+            <div className="hero-project-name" style={{ fontSize: 24, marginBottom: 8 }}>{project.project_name}</div>
+            
+            <div className="hero-meta" style={{ display: 'flex', gap: 16, color: 'var(--text-muted)' }}>
               {project.client_name && (
-                <span className="hero-meta-item"><Building2 size={12} /> {project.client_name}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Building2 size={14} /> {project.client_name}</span>
               )}
               {project.work_order_number && (
-                <span className="hero-meta-item"><Hash size={12} /> {project.work_order_number}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Hash size={14} /> {project.work_order_number}</span>
               )}
               {execution.bill_period_from && (
-                <span className="hero-meta-item">
-                  <Calendar size={12} /> Bill Period: {execution.bill_period_from} to {execution.bill_period_to}
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Calendar size={14} /> {execution.bill_period_from} to {execution.bill_period_to}
                 </span>
               )}
             </div>
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 1 }}>
-              RA Bill
+          
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <div style={{ textAlign: 'right', marginRight: 16 }}>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, textTransform: 'uppercase', letterSpacing: 1 }}>Latest RA Bill</div>
+              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--amber)', lineHeight: 1 }}>RA-{String(execution.latest_ra_number || 0).padStart(2,'0')}</div>
             </div>
-            <div style={{ fontFamily: 'Rajdhani,sans-serif', fontSize: 32, fontWeight: 700, color: 'var(--amber)', lineHeight: 1 }}>
-              RA-{String(execution.latest_ra_number || 0).padStart(2,'0')}
-            </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-              of {execution.total_ra_bills} bills submitted
-            </div>
+            <a
+              href={`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'}/projects/${id}/export/pdf?type=dashboard&token=${localStorage.getItem('billx_token')}`}
+              download
+              className="btn btn-ghost"
+            >
+              <Download size={14} /> Export PDF
+            </a>
+            <button className="btn btn-primary" onClick={() => navigate(`/projects/${id}/edit`)}>
+              <Edit2 size={14} /> Edit Project
+            </button>
+            <button className="btn btn-ghost" style={{ padding: 8 }}><MoreVertical size={16} /></button>
           </div>
         </div>
 
-        {/* Quick chips */}
-        <div className="hero-chips">
-          {[
-            { label: 'Contract Value', value: fmtFull(project.contract_value), color: 'var(--text-primary)' },
-            { label: 'Executed Amount', value: fmtFull(execution.amount_upto_date), color: 'var(--amber)' },
-            { label: 'Payment Received', value: fmtFull(billing.payment_received), color: 'var(--green)' },
-            { label: 'Pending Payment', value: fmtFull(billing.pending_payment), color: billing.pending_payment > 0 ? 'var(--red)' : 'var(--text-muted)' },
-          ].map(chip => (
-            <div className="hero-chip" key={chip.label}>
-              <div className="chip-label">{chip.label}</div>
-              <div className="chip-value" style={{ color: chip.color }}>{chip.value}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Quick Navigation Links */}
-        <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-          {[
-            { label: 'Budget',    icon: FileSpreadsheet, path: `/projects/${id}/budget`, color: 'var(--blue)' },
-            { label: 'BOQ',       icon: ListChecks,   path: `/projects/${id}/boq`,       color: 'var(--amber)' },
-            { label: 'RA Bills',  icon: FileText,     path: `/projects/${id}/ra-bills`,  color: 'var(--purple)' },
-            { label: 'Analytics', icon: BarChart3,    path: `/projects/${id}/analytics`, color: 'var(--teal)' },
-            { label: 'Investors', icon: DollarSign,   path: `/projects/${id}/investors`, color: 'var(--green)' },
-            { label: 'Expenses',  icon: TrendingDown, path: `/projects/${id}/expenses`,  color: 'var(--red)' },
-          ].map(nav => (
-            <Link
-              key={nav.label}
-              to={nav.path}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 5,
-                padding: '5px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600,
-                border: '1px solid var(--border-dark)', color: nav.color,
-                background: 'var(--surface-dark)', transition: 'var(--transition)',
-                textDecoration: 'none'
-              }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = nav.color; e.currentTarget.style.background = 'var(--surface-hover)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-dark)'; e.currentTarget.style.background = 'var(--surface-dark)'; }}
-            >
-              <nav.icon size={12} /> {nav.label}
-            </Link>
-          ))}
+        {/* Tab Navigation */}
+        <div style={{ borderTop: '1px solid var(--border-dark)', paddingTop: 16, marginTop: 8 }}>
+          <div className="tab-navigation">
+            <Link to={`/projects/${id}`} className="tab-pill active"><BarChart3 size={14} /> Dashboard</Link>
+            <Link to={`/projects/${id}/budget`} className="tab-pill"><FileSpreadsheet size={14} /> Budget</Link>
+            <Link to={`/projects/${id}/boq`} className="tab-pill"><ListChecks size={14} /> BOQ</Link>
+            <Link to={`/projects/${id}/ra-bills`} className="tab-pill"><FileText size={14} /> RA Bills</Link>
+            <Link to={`/projects/${id}/expenses`} className="tab-pill"><TrendingDown size={14} /> Expenses</Link>
+            <Link to={`/projects/${id}/investors`} className="tab-pill"><DollarSign size={14} /> Investors</Link>
+            <Link to={`/projects/${id}/daily-log`} className="tab-pill"><ClipboardList size={14} /> Daily Log</Link>
+          </div>
         </div>
       </div>
+
+      {/* Metric Cards (Animated) */}
+      <div className="kpi-grid kpi-grid-4 mb-24">
+        <div className="kpi-card green stagger-2">
+          <div className="kpi-icon green" style={{ width: 32, height: 32, marginBottom: 8 }}><Wallet size={16} /></div>
+          <div className="kpi-label">Contract Value</div>
+          <div className="kpi-value green"><AnimatedCounter value={project.contract_value} isCurrency={true} /></div>
+        </div>
+        <div className="kpi-card amber stagger-3">
+          <div className="kpi-icon amber" style={{ width: 32, height: 32, marginBottom: 8 }}><TrendingUp size={16} /></div>
+          <div className="kpi-label">Executed Amount</div>
+          <div className="kpi-value amber"><AnimatedCounter value={execution.amount_upto_date} isCurrency={true} /></div>
+        </div>
+        <div className="kpi-card purple stagger-4">
+          <div className="kpi-icon purple" style={{ width: 32, height: 32, marginBottom: 8 }}><DollarSign size={16} /></div>
+          <div className="kpi-label">Payment Received</div>
+          <div className="kpi-value purple"><AnimatedCounter value={billing.payment_received} isCurrency={true} /></div>
+        </div>
+        <div className="kpi-card red stagger-5">
+          <div className="kpi-icon red" style={{ width: 32, height: 32, marginBottom: 8 }}><AlertCircle size={16} /></div>
+          <div className="kpi-label">Pending Payment</div>
+          <div className="kpi-value red"><AnimatedCounter value={billing.pending_payment} isCurrency={true} /></div>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24, marginBottom: 16 }}>
+        {/* Left Column */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* ── Smart Alerts ──────────────────────────────────────── */}
+          <SmartAlerts data={data} budgetData={budgetData} />
+
+          {/* ── Payment Tracker ───────────────────────────────────── */}
+          {ra_progression && ra_progression.some(r => parseFloat(r.pending) > 0) && (
+            <div className="section-card" style={{ marginBottom: 0 }}>
+              <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                <CreditCard size={16} color="var(--amber)" /> Payment Tracker
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
+                {ra_progression.filter(r => parseFloat(r.pending) > 0).map(r => (
+                  <div key={r.ra} style={{
+                    padding: 14, borderRadius: 10,
+                    background: 'var(--surface-dark)', border: '1px solid var(--border-dark)',
+                    display: 'flex', flexDirection: 'column', gap: 8
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span className="mono" style={{ color: 'var(--amber)', fontWeight: 700, fontSize: 14 }}>
+                        {r.ra_code || `RA-${String(r.ra).padStart(2, '0')}`}
+                      </span>
+                      <span className={`badge ${r.stage === 'certified' ? 'badge-purple' : r.stage === 'partially_paid' ? 'badge-amber' : 'badge-muted'}`}>
+                        {r.stage}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Net Payable</span>
+                      <span className="mono">{fmtFull(r.net_payable)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Received</span>
+                      <span className="mono" style={{ color: 'var(--green)' }}>{fmtFull(r.received)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600 }}>
+                      <span style={{ color: 'var(--red)' }}>Pending</span>
+                      <span className="mono" style={{ color: 'var(--red)' }}>{fmtFull(r.pending)}</span>
+                    </div>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      style={{ marginTop: 4, justifyContent: 'center' }}
+                      onClick={() => {
+                        setPaymentModal(r);
+                        setPaymentAmount(String(parseFloat(r.pending)));
+                      }}
+                    >
+                      <CreditCard size={12} /> Record Payment
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Column: Recent Activity Timeline */}
+        <div className="section-card" style={{ marginBottom: 0 }}>
+          <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
+            <ClipboardList size={16} color="var(--amber)" /> Recent Activity
+          </div>
+          <div className="timeline-container">
+            {ra_progression && ra_progression.slice(-3).reverse().map((r, i) => (
+              <div key={i} className="timeline-item">
+                <div className="timeline-dot"></div>
+                <div className="timeline-content">
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+                    {r.ra_code || `RA-${String(r.ra).padStart(2, '0')}`} Submitted
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
+                    Billed for {fmt(r.net_payable)}
+                  </div>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                    Just Now
+                  </div>
+                </div>
+              </div>
+            ))}
+            <div className="timeline-item">
+              <div className="timeline-dot" style={{ borderColor: 'var(--blue)' }}></div>
+              <div className="timeline-content">
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+                  Project Initialized
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
+                  Budget structure planned and verified.
+                </div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                  System Setup
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Payment Modal */}
+      {paymentModal && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 1000,
+          background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center'
+        }} onClick={() => setPaymentModal(null)}>
+          <div style={{
+            background: 'var(--surface)', border: '1px solid var(--border-dark)',
+            borderRadius: 12, padding: 24, width: 400, maxWidth: '90vw'
+          }} onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
+              <div style={{ fontWeight: 600, fontSize: 16 }}>
+                Record Payment — {paymentModal.ra_code || `RA-${paymentModal.ra}`}
+              </div>
+              <button onClick={() => setPaymentModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <div style={{ marginBottom: 12, fontSize: 13, color: 'var(--text-muted)' }}>
+              Pending: <span style={{ color: 'var(--red)', fontWeight: 600 }}>{fmtFull(paymentModal.pending)}</span>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Payment Amount (₹)</label>
+              <input type="number" className="form-input" value={paymentAmount}
+                onChange={e => setPaymentAmount(e.target.value)}
+                placeholder="Enter amount received" autoFocus />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Payment Date</label>
+              <input type="date" className="form-input" value={paymentDate}
+                onChange={e => setPaymentDate(e.target.value)} />
+            </div>
+            <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }}
+              onClick={handleRecordPayment} disabled={paymentSaving || !paymentAmount}>
+              {paymentSaving ? 'Saving...' : 'Confirm Payment'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Budget Health Section ─────────────────────────────── */}
       {data.budget_health && data.budget_health.planned_budget > 0 && (

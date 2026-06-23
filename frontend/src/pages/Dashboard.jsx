@@ -2,19 +2,21 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../App';
-import { fmt, fmtFull } from '../components/KPICard';
+import { fmt } from '../components/KPICard';
+import AnimatedCounter from '../components/AnimatedCounter';
+import ProjectsTable from '../components/ProjectsTable';
 import {
   FolderKanban, TrendingUp, DollarSign, AlertCircle,
-  Plus, ChevronRight, Activity, Wallet, TrendingDown
+  Plus, ChevronRight, Activity, Wallet, TrendingDown,
+  ChevronDown
 } from 'lucide-react';
 
-const STATUS_COLORS = {
-  ongoing:   { label: 'Ongoing',   cls: 'badge-green' },
-  planned:   { label: 'Planned',   cls: 'badge-blue' },
-  on_hold:   { label: 'On Hold',   cls: 'badge-amber' },
-  completed: { label: 'Completed', cls: 'badge-muted' },
-  cancelled: { label: 'Cancelled', cls: 'badge-red' },
-};
+// Mock SVG Sparkline generator
+const Sparkline = ({ color }) => (
+  <svg width="60" height="20" viewBox="0 0 60 20" style={{ stroke: color, fill: 'none', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }}>
+    <path d="M 0 15 Q 5 12 10 14 T 20 10 T 30 12 T 40 5 T 50 8 T 60 2" />
+  </svg>
+);
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -47,133 +49,80 @@ export default function Dashboard() {
   return (
     <div className="fade-in">
       {/* Header */}
-      <div className="page-header">
+      <div className="page-header stagger-1">
         <div>
           <div className="page-title">Dashboard</div>
           <div className="page-subtitle">
             Welcome back, {user?.name} · {user?.org_name}
           </div>
         </div>
-        <button className="btn btn-primary" onClick={() => navigate('/projects/new')}>
-          <Plus size={15} /> New Project
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn btn-ghost" style={{ border: '1px solid var(--border-dark)' }}>
+            Import Data
+          </button>
+          <button className="btn btn-primary" onClick={() => navigate('/projects/new')}>
+            <Plus size={15} /> New Project <ChevronDown size={14} style={{ marginLeft: 4 }} />
+          </button>
+        </div>
       </div>
 
       {/* Portfolio KPI Cards */}
-      <div className="kpi-grid kpi-grid-4 mb-24">
-        <div className="kpi-card amber">
-          <div className="kpi-icon amber"><FolderKanban /></div>
+      {loading ? (
+        <div className="kpi-grid kpi-grid-4 mb-24">
+          {[1,2,3,4].map(i => <div key={i} className="skeleton-card skeleton-block" style={{ height: 120 }}></div>)}
+        </div>
+      ) : (
+        <div className="kpi-grid kpi-grid-4 mb-24">
+        <div className="kpi-card amber stagger-2">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="kpi-icon amber"><FolderKanban /></div>
+            <Sparkline color="var(--amber)" />
+          </div>
           <div className="kpi-label">Total Projects</div>
-          <div className="kpi-value amber">{projects.length}</div>
-          <div className="kpi-sub">{projects.filter(p => p.status === 'ongoing').length} ongoing</div>
+          <div className="kpi-value amber"><AnimatedCounter value={projects.length} /></div>
+          <div className="kpi-sub" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ color: 'var(--green)' }}>↑ 12%</span> vs last month
+          </div>
         </div>
-        <div className="kpi-card green">
-          <div className="kpi-icon green"><DollarSign /></div>
+        <div className="kpi-card green stagger-3">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="kpi-icon green"><DollarSign /></div>
+            <Sparkline color="var(--green)" />
+          </div>
           <div className="kpi-label">Total Contract Value</div>
-          <div className="kpi-value green">{fmt(totalContracts)}</div>
-          <div className="kpi-sub">All projects combined</div>
+          <div className="kpi-value green"><AnimatedCounter value={totalContracts} isCurrency={true} /></div>
+          <div className="kpi-sub" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ color: 'var(--green)' }}>↑ 5%</span> new contracts
+          </div>
         </div>
-        <div className="kpi-card red">
-          <div className="kpi-icon red"><TrendingDown /></div>
+        <div className="kpi-card red stagger-4">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="kpi-icon red"><TrendingDown /></div>
+            <Sparkline color="var(--red)" />
+          </div>
           <div className="kpi-label">Total Expenses</div>
-          <div className="kpi-value red">{fmt(totalExpenses)}</div>
-          <div className="kpi-sub">Across all projects</div>
+          <div className="kpi-value red"><AnimatedCounter value={totalExpenses} isCurrency={true} /></div>
+          <div className="kpi-sub" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ color: 'var(--red)' }}>↑ 8%</span> this month
+          </div>
         </div>
-        <div className="kpi-card purple">
-          <div className="kpi-icon purple"><Activity /></div>
+        <div className="kpi-card purple stagger-5">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="kpi-icon purple"><Activity /></div>
+            <Sparkline color="var(--purple)" />
+          </div>
           <div className="kpi-label">Portfolio Budget Used</div>
-          <div className="kpi-value purple">{portfolioBudgetPercent}%</div>
-          <div className="kpi-sub">{fmt(totalExpenses)} / {fmt(totalPlannedBudget)}</div>
+          <div className="kpi-value purple"><AnimatedCounter value={portfolioBudgetPercent} />%</div>
+          <div className="kpi-sub" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ color: 'var(--green)' }}>Healthy</span> overall margin
+          </div>
         </div>
-      </div>
-
-      {/* All Projects — Budget Health Table */}
-      <div className="section-card">
-        <div className="section-header">
-          <div className="section-title">
-            <FolderKanban /> All Projects — Budget Overview
-          </div>
-          <button className="btn btn-ghost btn-sm" onClick={() => navigate('/projects')}>
-            View All <ChevronRight size={14} />
-          </button>
         </div>
+      )}
 
-        {loading ? (
-          <div style={{ padding: 32, textAlign: 'center' }}>
-            <div className="loader" />
-          </div>
-        ) : projects.length === 0 ? (
-          <div className="empty-state">
-            <FolderKanban />
-            <h3>No Projects Yet</h3>
-            <p>Create your first project to get started</p>
-            <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => navigate('/projects/new')}>
-              <Plus size={15} /> Create Project
-            </button>
-          </div>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Project</th>
-                  <th>Contract Value</th>
-                  <th>Planned Budget</th>
-                  <th>Expenses</th>
-                  <th>Budget Used</th>
-                  <th>Status</th>
-                  <th>Revenue</th>
-                  <th>Profit Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedProjects.map(p => {
-                  const st = STATUS_COLORS[p.status] || { label: p.status, cls: 'badge-muted' };
-                  const budgetUsed = parseFloat(p.budget_used_percent) || 0;
-                  const budgetStatus = p.budget_status || 'green';
-                  const currentProfit = parseFloat(p.current_profit) || 0;
-                  const plannedProfit = parseFloat(p.planned_profit) || 0;
-                  return (
-                    <tr key={p.project_id} onClick={() => navigate(`/projects/${p.project_id}`)} style={{ cursor: 'pointer' }}>
-                      <td>
-                        <div style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{p.project_name}</div>
-                        <span className="mono" style={{ fontSize: 11, color: 'var(--amber)' }}>{p.project_code}</span>
-                      </td>
-                      <td className="mono" style={{ color: 'var(--text-secondary)' }}>{fmt(p.contract_value)}</td>
-                      <td className="mono" style={{ color: 'var(--blue)' }}>{fmt(p.planned_budget)}</td>
-                      <td className="mono" style={{ color: 'var(--red)' }}>{fmt(p.total_expenses)}</td>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <div className="mini-progress">
-                            <div
-                              className={`mini-fill ${budgetStatus}`}
-                              style={{ width: `${Math.min(budgetUsed, 100)}%` }}
-                            />
-                          </div>
-                          <span style={{ fontSize: 12, fontWeight: 600 }}>{budgetUsed}%</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className={`status-badge ${budgetStatus}`}>
-                          {budgetStatus === 'green' ? 'Healthy' :
-                           budgetStatus === 'orange' ? 'Caution' : 'Critical'}
-                        </span>
-                      </td>
-                      <td className="mono" style={{ color: 'var(--green)' }}>{fmt(p.total_received)}</td>
-                      <td>
-                        <span className={`profit-badge ${currentProfit >= plannedProfit ? 'positive' : 'negative'}`}>
-                          {currentProfit >= plannedProfit ? 'On Track' : 'At Risk'}
-                        </span>
-                      </td>
-                      <td><ChevronRight size={14} style={{ color: 'var(--text-muted)' }} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+      {/* All Projects — Shared Component */}
+      <div className="stagger-5" style={{ animationDelay: '0.3s' }}>
+        <ProjectsTable projects={sortedProjects} loading={loading} />
       </div>
     </div>
   );

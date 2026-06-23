@@ -2,20 +2,65 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { fmt } from '../components/KPICard';
-import { FolderKanban, Plus, ChevronRight } from 'lucide-react';
+import ProjectsTable from '../components/ProjectsTable';
+import { 
+  FolderKanban, Plus, LayoutGrid, List as ListIcon, 
+  Search, SlidersHorizontal, MoreVertical, FileText, Download
+} from 'lucide-react';
 
 export default function ProjectsList() {
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading]   = useState(true);
+  const [viewMode, setViewMode] = useState('grid');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   useEffect(() => {
     api.get('/projects').then(r => setProjects(r.data.data || [])).finally(() => setLoading(false));
   }, []);
 
+  const filtered = projects.filter(p => {
+    if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+    if (searchTerm && !p.project_name.toLowerCase().includes(searchTerm.toLowerCase()) && !p.project_code.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+    return true;
+  });
+
+  const handleExportCSV = () => {
+    const headers = ['Project Code', 'Project Name', 'Client', 'Contract Value', 'Planned Budget', 'Expenses', 'Budget Used %', 'Status'];
+    const rows = filtered.map(p => [
+      p.project_code,
+      p.project_name,
+      p.client_name || '',
+      p.contract_value || 0,
+      p.planned_budget || 0,
+      p.total_expenses || 0,
+      p.budget_used_percent || 0,
+      p.status
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `projects_portfolio_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Mock Avatar colors
+  const avatarColors = ['var(--blue)', 'var(--amber)', 'var(--green)', 'var(--purple)'];
+
   return (
     <div className="fade-in">
-      <div className="page-header">
+      {/* Header */}
+      <div className="page-header stagger-1">
         <div>
           <div className="page-title">Projects</div>
           <div className="page-subtitle">{projects.length} projects total</div>
@@ -25,50 +70,13 @@ export default function ProjectsList() {
         </button>
       </div>
 
-      <div className="section-card">
-        {loading ? <div style={{ padding: 32, textAlign: 'center' }}><div className="loader" /></div> : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
-            {projects.map(p => (
-              <div
-                key={p.project_id}
-                onClick={() => navigate(`/projects/${p.project_id}`)}
-                style={{
-                  background: 'var(--surface-dark)',
-                  border: '1px solid var(--border-dark)',
-                  borderRadius: 'var(--radius)',
-                  padding: 18, cursor: 'pointer',
-                  transition: 'var(--transition)'
-                }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--amber)'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-dark)'; e.currentTarget.style.transform = 'none'; }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span className="mono" style={{ fontSize: 12, color: 'var(--amber)', background: 'var(--amber-glow)', padding: '2px 8px', borderRadius: 4 }}>
-                    {p.project_code}
-                  </span>
-                  <span className={`badge ${p.status === 'ongoing' ? 'badge-green' : 'badge-muted'}`}>{p.status}</span>
-                </div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6, lineHeight: 1.3 }}>
-                  {p.project_name}
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 12 }}>{p.client_name}</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Contract: <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{fmt(p.contract_value)}</span></span>
-                  <span style={{ color: 'var(--text-muted)' }}>Received: <span style={{ color: 'var(--green)', fontWeight: 600 }}>{fmt(p.total_received)}</span></span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {!loading && projects.length === 0 && (
-          <div className="empty-state">
-            <FolderKanban />
-            <h3>No Projects</h3>
-            <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => navigate('/projects/new')}>
-              Create First Project
-            </button>
-          </div>
-        )}
+      <div className="stagger-2">
+        <ProjectsTable 
+          projects={projects} 
+          loading={loading} 
+          title="All Projects" 
+          defaultView="grid" 
+        />
       </div>
     </div>
   );

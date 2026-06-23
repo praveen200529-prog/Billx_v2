@@ -461,9 +461,7 @@ router.delete('/:id', verifyToken, async (req, res) => {
     await conn.execute('DELETE FROM boq_items WHERE project_id = ?', [projectId]);
     // 9. project_contracts
     await conn.execute('DELETE FROM project_contracts WHERE project_id = ?', [projectId]);
-    // 10. project_investors
-    await conn.execute('DELETE FROM project_investors WHERE project_id = ?', [projectId]);
-    // 11. finally, projects
+    // 10. finally, projects
     await conn.execute('DELETE FROM projects WHERE project_id = ?', [projectId]);
 
     await conn.commit();

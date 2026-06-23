@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { fmtFull } from '../components/KPICard';
-import { ArrowLeft, Plus, Pencil, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, Users, Check, ChevronRight } from 'lucide-react';
 import OrganizationModal from '../components/OrganizationModal';
 
 export default function CreateProject() {
   const navigate = useNavigate();
+  const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     project_code: '', project_name: '', project_location: '', client_name: '',
     work_order_number: '', work_order_date: '', contract_value: '',
@@ -75,28 +76,13 @@ export default function CreateProject() {
     if (editingTarget === 'main') {
       setForm(f => ({ ...f, contractor_id: org.organization_id }));
     } else {
-      // Add to sub list if not already there
       setSubcontractorIds(prev => prev.includes(org.organization_id) ? prev : [...prev, org.organization_id]);
     }
   };
 
-  const addSubcontractor = () => {
-    setSubcontractorIds(prev => [...prev, '']);
-  };
-
-  const updateSub = (idx, value) => {
-    setSubcontractorIds(prev => prev.map((v, i) => i === idx ? value : v));
-  };
-
-  const removeSub = (idx) => {
-    setSubcontractorIds(prev => prev.filter((_, i) => i !== idx));
-  };
-
-  // Get org name helper
-  const getOrgName = (orgId) => {
-    const org = organizations.find(o => o.organization_id === orgId);
-    return org ? org.org_name : '';
-  };
+  const addSubcontractor = () => setSubcontractorIds(prev => [...prev, '']);
+  const updateSub = (idx, value) => setSubcontractorIds(prev => prev.map((v, i) => i === idx ? value : v));
+  const removeSub = (idx) => setSubcontractorIds(prev => prev.filter((_, i) => i !== idx));
 
   return (
     <div className="fade-in">
@@ -105,228 +91,247 @@ export default function CreateProject() {
           <button className="btn btn-ghost btn-sm" onClick={() => navigate('/projects')}>
             <ArrowLeft size={14} /> Back
           </button>
-          <div className="page-title">New Project</div>
+          <div className="page-title">New Project Wizard</div>
         </div>
       </div>
 
-      <div className="section-card" style={{ maxWidth: 700 }}>
+      <div className="section-card" style={{ maxWidth: 800, margin: '0 auto' }}>
+        {/* ── Stepper Header ── */}
+        <div className="wizard-header">
+          {[
+            { id: 1, label: 'Basic Info' },
+            { id: 2, label: 'Financials' },
+            { id: 3, label: 'Teams' },
+            { id: 4, label: 'Schedule' }
+          ].map((s) => (
+            <div key={s.id} className={`wizard-step ${step === s.id ? 'active' : step > s.id ? 'completed' : ''}`}>
+              <div className="wizard-step-circle">
+                {step > s.id ? <Check size={16} /> : s.id}
+              </div>
+              <div className="wizard-step-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+
         <form onSubmit={handleSubmit}>
-          <div className="grid-2">
-            <div className="form-group">
-              <label className="form-label">Project Code *</label>
-              <input className="form-input" value={form.project_code} onChange={set('project_code')} placeholder="TKTR-NIP-001" required />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Status</label>
-              <select className="form-select" value={form.status} onChange={set('status')}>
-                <option value="planned">Planned</option>
-                <option value="ongoing">Ongoing</option>
-                <option value="on_hold">On Hold</option>
-                <option value="completed">Completed</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Project Name *</label>
-            <input className="form-input" value={form.project_name} onChange={set('project_name')} placeholder="Construction of Loop Road @ ..." required />
-          </div>
-
-          <div className="grid-2">
-            <div className="form-group">
-              <label className="form-label">Client Name</label>
-              <input className="form-input" value={form.client_name} onChange={set('client_name')} placeholder="TK Toll Road Pvt Ltd" />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Project Location</label>
-              <input className="form-input" value={form.project_location} onChange={set('project_location')} placeholder="BHS Bypass, Tamil Nadu" />
-            </div>
-          </div>
-
-          {/* ── Financial Section ── */}
-          <div style={{ border: '1px solid var(--border-dark)', borderRadius: 'var(--radius)', padding: 16, marginBottom: 16, background: 'var(--surface-dark)' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--green)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)' }} />
-              Financial Planning
-            </div>
-
-            <div className="grid-2">
-              <div className="form-group">
-                <label className="form-label">Contract Value (₹) *</label>
-                <input type="number" className="form-input" value={form.contract_value} onChange={set('contract_value')} placeholder="e.g. 100000000 for ₹10 Crore" />
-              </div>
-              <div className="form-group">
-                <label className="form-label">Expected Profit (₹) *</label>
-                <input type="number" className="form-input" value={form.planned_profit} onChange={set('planned_profit')} placeholder="e.g. 20000000 for ₹2 Crore" min="0" />
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Profit margin expected from this project</div>
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Planned Budget (₹) — Auto Calculated</label>
-              <input
-                type="text"
-                className="form-input"
-                value={contractValue > 0 ? fmtFull(plannedBudget) : '—'}
-                readOnly
-                style={{ background: 'var(--surface)', color: plannedBudget < 0 ? 'var(--red)' : 'var(--green)', fontWeight: 600, cursor: 'not-allowed' }}
-              />
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Budget = Contract Value − Expected Profit</div>
-            </div>
-          </div>
-
-          {/* ── Project Manager ── */}
-          <div className="form-group">
-            <label className="form-label">Project Manager</label>
-            <input className="form-input" value={form.project_manager} onChange={set('project_manager')} placeholder="Name of project manager" />
-          </div>
-
-          {/* ── Main Contractor ── */}
-          <div style={{ border: '1px solid var(--border-dark)', borderRadius: 'var(--radius)', padding: 16, marginBottom: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--amber)', textTransform: 'uppercase', letterSpacing: 1 }}>
-                Main Contractor
-              </div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                {form.contractor_id && (
-                  <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24 }} onClick={() => {
-                    setEditingTarget('main');
-                    setEditingOrg(organizations.find(o => o.organization_id === form.contractor_id));
-                    setShowOrgModal(true);
-                  }}>
-                    <Pencil size={12} />
-                  </button>
-                )}
-                <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24 }} onClick={() => {
-                  setEditingTarget('main');
-                  setEditingOrg(null);
-                  setShowOrgModal(true);
-                }}>
-                  <Plus size={12} /> New
-                </button>
-              </div>
-            </div>
-            <select className="form-select" value={form.contractor_id} onChange={set('contractor_id')}>
-              <option value="">Select Main Contractor...</option>
-              {organizations.map(org => (
-                <option key={org.organization_id} value={org.organization_id}>
-                  {org.org_name} ({org.org_type.replace('_', ' ')})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* ── Subcontractors (multiple) ── */}
-          <div style={{ border: '1px solid var(--border-dark)', borderRadius: 'var(--radius)', padding: 16, marginBottom: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--blue)', textTransform: 'uppercase', letterSpacing: 1 }}>
-                  Subcontractors
+          {step === 1 && (
+            <div className="fade-in">
+              <h3 style={{ marginBottom: 16, color: 'var(--text-primary)' }}>Basic Information</h3>
+              <div className="grid-2">
+                <div className="form-group floating">
+                  <input className="form-input" value={form.project_code} onChange={set('project_code')} placeholder=" " required />
+                  <label>Project Code *</label>
                 </div>
-                {subcontractorIds.length > 0 && (
-                  <span className="badge badge-blue" style={{ fontSize: 10 }}>{subcontractorIds.filter(Boolean).length}</span>
-                )}
+                <div className="form-group floating">
+                  <select className="form-select" value={form.status} onChange={set('status')}>
+                    <option value="planned">Planned</option>
+                    <option value="ongoing">Ongoing</option>
+                    <option value="on_hold">On Hold</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                  <label>Status</label>
+                </div>
               </div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24 }} onClick={() => {
-                  setEditingTarget('sub');
-                  setEditingOrg(null);
-                  setShowOrgModal(true);
-                }}>
-                  <Plus size={12} /> New Org
-                </button>
-                <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24, color: 'var(--blue)', borderColor: 'var(--blue)' }} onClick={addSubcontractor}>
-                  <Plus size={12} /> Add Sub
-                </button>
+
+              <div className="form-group floating">
+                <input className="form-input" value={form.project_name} onChange={set('project_name')} placeholder=" " required />
+                <label>Project Name *</label>
+              </div>
+
+              <div className="grid-2">
+                <div className="form-group floating">
+                  <input className="form-input" value={form.client_name} onChange={set('client_name')} placeholder=" " />
+                  <label>Client Name</label>
+                </div>
+                <div className="form-group floating">
+                  <input className="form-input" value={form.project_location} onChange={set('project_location')} placeholder=" " />
+                  <label>Project Location</label>
+                </div>
               </div>
             </div>
+          )}
 
-            {subcontractorIds.length === 0 ? (
-              <div style={{ padding: '16px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 12, background: 'var(--surface-dark)', borderRadius: 8 }}>
-                <Users size={20} style={{ margin: '0 auto 6px', display: 'block', opacity: 0.4 }} />
-                No subcontractors added. Click "+ Add Sub" to add.
+          {step === 2 && (
+            <div className="fade-in">
+              <h3 style={{ marginBottom: 16, color: 'var(--text-primary)' }}>Financial Planning</h3>
+              <div style={{ border: '1px solid var(--border-dark)', borderRadius: 'var(--radius)', padding: 16, marginBottom: 16, background: 'var(--surface-dark)' }}>
+                <div className="grid-2">
+                  <div className="form-group floating">
+                    <input type="number" className="form-input" value={form.contract_value} onChange={set('contract_value')} placeholder=" " />
+                    <label>Contract Value (₹) *</label>
+                  </div>
+                  <div className="form-group floating">
+                    <input type="number" className="form-input" value={form.planned_profit} onChange={set('planned_profit')} placeholder=" " min="0" />
+                    <label>Expected Profit (₹) *</label>
+                  </div>
+                </div>
+
+                <div className="form-group floating" style={{ marginTop: 16 }}>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={contractValue > 0 ? fmtFull(plannedBudget) : '—'}
+                    placeholder=" "
+                    readOnly
+                    style={{ background: 'var(--surface)', color: plannedBudget < 0 ? 'var(--red)' : 'var(--green)', fontWeight: 600, cursor: 'not-allowed' }}
+                  />
+                  <label>Planned Budget (₹) — Auto Calculated</label>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Budget = Contract Value − Expected Profit</div>
+                </div>
               </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {subcontractorIds.map((subId, idx) => (
-                  <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--blue-glow)', color: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
-                      {idx + 1}
-                    </div>
-                    <select className="form-select" style={{ flex: 1, marginBottom: 0 }} value={subId} onChange={e => updateSub(idx, e.target.value)}>
-                      <option value="">Select Subcontractor...</option>
-                      {organizations.map(org => (
-                        <option key={org.organization_id} value={org.organization_id}>
-                          {org.org_name} ({org.org_type.replace('_', ' ')})
-                        </option>
-                      ))}
-                    </select>
-                    {subId && (
-                      <button type="button" style={{ padding: 4, background: 'none', border: '1px solid var(--border-dark)', borderRadius: 4, cursor: 'pointer', color: 'var(--blue)' }}
-                        onClick={() => {
-                          setEditingTarget('sub');
-                          setEditingOrg(organizations.find(o => o.organization_id === subId));
-                          setShowOrgModal(true);
-                        }} title="Edit">
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="fade-in">
+              <h3 style={{ marginBottom: 16, color: 'var(--text-primary)' }}>Teams & Organizations</h3>
+              
+              <div className="form-group floating" style={{ marginBottom: 24 }}>
+                <input className="form-input" value={form.project_manager} onChange={set('project_manager')} placeholder=" " />
+                <label>Project Manager Name</label>
+              </div>
+
+              <div style={{ border: '1px solid var(--border-dark)', borderRadius: 'var(--radius)', padding: 16, marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--amber)', textTransform: 'uppercase', letterSpacing: 1 }}>Main Contractor</div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    {form.contractor_id && (
+                      <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24 }} onClick={() => { setEditingTarget('main'); setEditingOrg(organizations.find(o => o.organization_id === form.contractor_id)); setShowOrgModal(true); }}>
                         <Pencil size={12} />
                       </button>
                     )}
-                    <button type="button" style={{ padding: 4, background: 'none', border: '1px solid var(--border-dark)', borderRadius: 4, cursor: 'pointer', color: 'var(--red)' }}
-                      onClick={() => removeSub(idx)} title="Remove">
-                      <Trash2 size={12} />
+                    <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24 }} onClick={() => { setEditingTarget('main'); setEditingOrg(null); setShowOrgModal(true); }}>
+                      <Plus size={12} /> New
                     </button>
                   </div>
-                ))}
+                </div>
+                <div className="form-group floating">
+                  <select className="form-select" value={form.contractor_id} onChange={set('contractor_id')}>
+                    <option value="">Select Main Contractor...</option>
+                    {organizations.map(org => (
+                      <option key={org.organization_id} value={org.organization_id}>
+                        {org.org_name} ({org.org_type.replace('_', ' ')})
+                      </option>
+                    ))}
+                  </select>
+                  <label>Main Contractor</label>
+                </div>
               </div>
+
+              <div style={{ border: '1px solid var(--border-dark)', borderRadius: 'var(--radius)', padding: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--blue)', textTransform: 'uppercase', letterSpacing: 1 }}>Subcontractors</div>
+                    {subcontractorIds.length > 0 && <span className="badge badge-blue" style={{ fontSize: 10 }}>{subcontractorIds.filter(Boolean).length}</span>}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24 }} onClick={() => { setEditingTarget('sub'); setEditingOrg(null); setShowOrgModal(true); }}>
+                      <Plus size={12} /> New Org
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '2px 6px', height: 24, color: 'var(--blue)', borderColor: 'var(--blue)' }} onClick={addSubcontractor}>
+                      <Plus size={12} /> Add Sub
+                    </button>
+                  </div>
+                </div>
+
+                {subcontractorIds.length === 0 ? (
+                  <div style={{ padding: '16px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 12, background: 'var(--surface-dark)', borderRadius: 8 }}>
+                    <Users size={20} style={{ margin: '0 auto 6px', display: 'block', opacity: 0.4 }} />
+                    No subcontractors added. Click "+ Add Sub" to add.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {subcontractorIds.map((subId, idx) => (
+                      <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <div style={{ width: 24, height: 24, borderRadius: '50%', background: 'var(--blue-glow)', color: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
+                          {idx + 1}
+                        </div>
+                        <div className="form-group floating" style={{ flex: 1, marginTop: 0 }}>
+                          <select className="form-select" value={subId} onChange={e => updateSub(idx, e.target.value)}>
+                            <option value="">Select Subcontractor...</option>
+                            {organizations.map(org => (
+                              <option key={org.organization_id} value={org.organization_id}>
+                                {org.org_name} ({org.org_type.replace('_', ' ')})
+                              </option>
+                            ))}
+                          </select>
+                          <label>Subcontractor</label>
+                        </div>
+                        {subId && (
+                          <button type="button" style={{ padding: 4, background: 'none', border: '1px solid var(--border-dark)', borderRadius: 4, cursor: 'pointer', color: 'var(--blue)' }}
+                            onClick={() => { setEditingTarget('sub'); setEditingOrg(organizations.find(o => o.organization_id === subId)); setShowOrgModal(true); }}>
+                            <Pencil size={12} />
+                          </button>
+                        )}
+                        <button type="button" style={{ padding: 4, background: 'none', border: '1px solid var(--border-dark)', borderRadius: 4, cursor: 'pointer', color: 'var(--red)' }}
+                          onClick={() => removeSub(idx)}>
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="fade-in">
+              <h3 style={{ marginBottom: 16, color: 'var(--text-primary)' }}>Schedule & Details</h3>
+              <div className="form-group floating">
+                <input className="form-input" value={form.work_order_number} onChange={set('work_order_number')} placeholder=" " />
+                <label>Work Order Number</label>
+              </div>
+
+              <div className="grid-2">
+                <div className="form-group floating">
+                  <input type="date" className="form-input" value={form.start_date?.split('T')[0] || ''} onChange={set('start_date')} />
+                  <label>Start Date</label>
+                </div>
+                <div className="form-group floating">
+                  <input type="date" className="form-input" value={form.end_date?.split('T')[0] || ''} onChange={set('end_date')} />
+                  <label>End Date</label>
+                </div>
+              </div>
+
+              <div className="form-group floating">
+                <textarea className="form-textarea" value={form.description} onChange={set('description')} placeholder=" " />
+                <label>Project Description</label>
+              </div>
+
+              {validationErrors.length > 0 && (
+                <div style={{ padding: '10px 14px', background: 'var(--red-glow)', color: 'var(--red)', borderRadius: 'var(--radius)', marginBottom: 16, fontSize: 13 }}>
+                  {validationErrors.map((e, i) => <div key={i}>• {e}</div>)}
+                </div>
+              )}
+
+              {error && (
+                <div style={{ padding: '10px 14px', background: 'var(--red-glow)', color: 'var(--red)', borderRadius: 'var(--radius)', marginBottom: 16, fontSize: 13 }}>
+                  {error}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── Footer Navigation ── */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 32, paddingTop: 16, borderTop: '1px solid var(--border-dark)' }}>
+            <button type="button" className="btn btn-ghost" onClick={() => setStep(s => Math.max(1, s - 1))} style={{ visibility: step === 1 ? 'hidden' : 'visible' }}>
+              <ArrowLeft size={16} /> Previous
+            </button>
+            
+            {step < 4 ? (
+              <button type="button" className="btn btn-primary" onClick={() => setStep(s => Math.min(4, s + 1))}>
+                Next Step <ChevronRight size={16} />
+              </button>
+            ) : (
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? 'Creating...' : 'Create Project'} <Check size={16} />
+              </button>
             )}
           </div>
-
-          <div className="grid-2">
-            <div className="form-group">
-              <label className="form-label">Work Order Number</label>
-              <input className="form-input" value={form.work_order_number} onChange={set('work_order_number')} placeholder="SERC/MSC/23578746" />
-            </div>
-          </div>
-
-          <div className="grid-2">
-            <div className="form-group">
-              <label className="form-label">Start Date</label>
-              <input type="date" className="form-input" value={form.start_date?.split('T')[0] || ''} onChange={set('start_date')} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">End Date</label>
-              <input type="date" className="form-input" value={form.end_date?.split('T')[0] || ''} onChange={set('end_date')} />
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Description</label>
-            <textarea className="form-textarea" value={form.description} onChange={set('description')} placeholder="Brief project description..." />
-          </div>
-
-          {validationErrors.length > 0 && (
-            <div style={{ padding: '10px 14px', background: 'var(--red-glow)', color: 'var(--red)', borderRadius: 'var(--radius)', marginBottom: 16, fontSize: 13 }}>
-              {validationErrors.map((e, i) => <div key={i}>• {e}</div>)}
-            </div>
-          )}
-
-          {error && (
-            <div style={{ padding: '10px 14px', background: 'var(--red-glow)', color: 'var(--red)', borderRadius: 'var(--radius)', marginBottom: 16, fontSize: 13 }}>
-              {error}
-            </div>
-          )}
-
-          <button type="submit" className="btn btn-primary" disabled={saving} style={{ width: '100%', justifyContent: 'center' }}>
-            {saving ? 'Creating...' : 'Create Project'}
-          </button>
         </form>
       </div>
-      <OrganizationModal 
-        show={showOrgModal} 
-        onClose={() => setShowOrgModal(false)} 
-        organization={editingOrg} 
-        onSaved={handleOrgSaved} 
-      />
+      <OrganizationModal show={showOrgModal} onClose={() => setShowOrgModal(false)} organization={editingOrg} onSaved={handleOrgSaved} />
     </div>
   );
 }

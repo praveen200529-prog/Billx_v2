@@ -1,5 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, createContext, useContext } from 'react';
+import nprogress from 'nprogress';
+import 'nprogress/nprogress.css';
 import './index.css';
 
 // Pages
@@ -21,9 +23,26 @@ import CreateProject     from './pages/CreateProject';
 import EditProject       from './pages/EditProject';
 import ExpensesPage      from './pages/ExpensesPage';
 import CreateRABill      from './pages/CreateRABill';
+import DailyLogPage      from './pages/DailyLogPage';
 
 // Layout
 import Sidebar from './components/Sidebar';
+import TopBar from './components/TopBar';
+import { ToastProvider } from './context/ToastContext';
+import ToastContainer from './components/ToastContainer';
+
+// Route Change Listener for NProgress
+function RouteChangeListener() {
+  const location = useLocation();
+  useEffect(() => {
+    nprogress.start();
+    const timer = setTimeout(() => {
+      nprogress.done();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+  return null;
+}
 
 // ── Auth Context ──────────────────────────────────────────────
 export const AuthContext = createContext(null);
@@ -37,6 +56,7 @@ function AppLayout({ children }) {
     <div className="app-layout">
       <Sidebar />
       <main className="main-content fade-in">
+        <TopBar />
         {children}
       </main>
     </div>
@@ -50,51 +70,57 @@ function ProtectedRoute({ children }) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('billx_user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem('billx_user')));
 
-  const login = (userData, token) => {
-    localStorage.setItem('billx_token', token);
-    localStorage.setItem('billx_user', JSON.stringify(userData));
+  const login = (userData) => {
     setUser(userData);
+    localStorage.setItem('billx_user', JSON.stringify(userData));
   };
 
   const logout = () => {
-    localStorage.removeItem('billx_token');
-    localStorage.removeItem('billx_user');
     setUser(null);
+    localStorage.removeItem('billx_user');
+  };
+
+  const refreshUser = (newUserData) => {
+    setUser(newUserData);
+    localStorage.setItem('billx_user', JSON.stringify(newUserData));
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
+    <ToastProvider>
+      <AuthContext.Provider value={{ user, login, logout, refreshUser }}>
+        <BrowserRouter>
+          <RouteChangeListener />
+          <ToastContainer />
+          <Routes>
+            <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={login} />} />
 
-          <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/projects" element={<ProtectedRoute><ProjectsList /></ProtectedRoute>} />
-          <Route path="/projects/new" element={<ProtectedRoute><CreateProject /></ProtectedRoute>} />
-          <Route path="/projects/:id/edit" element={<ProtectedRoute><EditProject /></ProtectedRoute>} />
-          <Route path="/projects/:id" element={<ProtectedRoute><ProjectDashboard /></ProtectedRoute>} />
-          <Route path="/projects/:id/budget" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
-          <Route path="/projects/:id/boq" element={<ProtectedRoute><BOQPage /></ProtectedRoute>} />
-          <Route path="/projects/:id/ra-bills" element={<ProtectedRoute><RABillsList /></ProtectedRoute>} />
-          <Route path="/projects/:id/ra-bills/new" element={<ProtectedRoute><CreateRABill /></ProtectedRoute>} />
-          <Route path="/projects/:id/ra-bills/:raId" element={<ProtectedRoute><RABillDetail /></ProtectedRoute>} />
-          <Route path="/projects/:id/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
-          <Route path="/projects/:id/cashflow" element={<ProtectedRoute><CashFlowPage /></ProtectedRoute>} />
-          <Route path="/projects/:id/investors" element={<ProtectedRoute><InvestorPage /></ProtectedRoute>} />
-          <Route path="/projects/:id/expenses" element={<ProtectedRoute><ExpensesPage /></ProtectedRoute>} />
-          <Route path="/import" element={<ProtectedRoute><ImportPage /></ProtectedRoute>} />
-          <Route path="/organizations" element={<ProtectedRoute><OrganizationsPage /></ProtectedRoute>} />
-          <Route path="/admin" element={<ProtectedRoute><AdminPanel /></ProtectedRoute>} />
+            <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/projects" element={<ProtectedRoute><ProjectsList /></ProtectedRoute>} />
+            <Route path="/projects/new" element={<ProtectedRoute><CreateProject /></ProtectedRoute>} />
+            <Route path="/projects/:id/edit" element={<ProtectedRoute><EditProject /></ProtectedRoute>} />
+            <Route path="/projects/:id" element={<ProtectedRoute><ProjectDashboard /></ProtectedRoute>} />
+            <Route path="/projects/:id/budget" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
+            <Route path="/projects/:id/boq" element={<ProtectedRoute><BOQPage /></ProtectedRoute>} />
+            <Route path="/projects/:id/ra-bills" element={<ProtectedRoute><RABillsList /></ProtectedRoute>} />
+            <Route path="/projects/:id/ra-bills/new" element={<ProtectedRoute><CreateRABill /></ProtectedRoute>} />
+            <Route path="/projects/:id/ra-bills/:raId" element={<ProtectedRoute><RABillDetail /></ProtectedRoute>} />
+            <Route path="/projects/:id/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
+            <Route path="/projects/:id/cashflow" element={<ProtectedRoute><CashFlowPage /></ProtectedRoute>} />
+            <Route path="/projects/:id/investors" element={<ProtectedRoute><InvestorPage /></ProtectedRoute>} />
+            <Route path="/projects/:id/expenses" element={<ExpensesPage />} />
+            <Route path="/projects/:id/daily-log" element={<ProtectedRoute><DailyLogPage /></ProtectedRoute>} />
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthContext.Provider>
+            <Route path="/import" element={<ProtectedRoute><ImportPage /></ProtectedRoute>} />
+            <Route path="/organizations" element={<ProtectedRoute><OrganizationsPage /></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute><AdminPanel /></ProtectedRoute>} />
+
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthContext.Provider>
+    </ToastProvider>
   );
 }

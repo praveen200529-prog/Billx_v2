@@ -1,0 +1,317 @@
+{
+  "backend/db.js": {
+    "mtime": 1781944211.8935308,
+    "ast_hash": "1f60578f4f5666dd0b1b5f0ba0cda3a8",
+    "semantic_hash": "1f60578f4f5666dd0b1b5f0ba0cda3a8"
+  },
+  "backend/db/schema.sql": {
+    "mtime": 1781784701.1003547,
+    "ast_hash": "9b8c48418afa66379e2f0ab647de6a07",
+    "semantic_hash": "9b8c48418afa66379e2f0ab647de6a07"
+  },
+  "backend/db/seed.sql": {
+    "mtime": 1781795002.1543987,
+    "ast_hash": "484ef946210c4f6f724e16cc44e52a92",
+    "semantic_hash": "484ef946210c4f6f724e16cc44e52a92"
+  },
+  "backend/db_init.js": {
+    "mtime": 1781944211.8945372,
+    "ast_hash": "fe950057662f0ae5f110921340155f07",
+    "semantic_hash": "fe950057662f0ae5f110921340155f07"
+  },
+  "backend/generateRABillTemplate.js": {
+    "mtime": 1781944211.8965323,
+    "ast_hash": "88c17395bf143bda56c08fa3bc5cdb02",
+    "semantic_hash": "88c17395bf143bda56c08fa3bc5cdb02"
+  },
+  "backend/generateTemplate.js": {
+    "mtime": 1781944211.8965323,
+    "ast_hash": "5f5425fd2be1bca7847c819d46186027",
+    "semantic_hash": "5f5425fd2be1bca7847c819d46186027"
+  },
+  "backend/generate_template.js": {
+    "mtime": 1781872543.64571,
+    "ast_hash": "891315bd4c2ca40617cbb3d5f7c4d84d",
+    "semantic_hash": "891315bd4c2ca40617cbb3d5f7c4d84d"
+  },
+  "backend/inspect_excel.js": {
+    "mtime": 1781944211.8975303,
+    "ast_hash": "e34b5b86c017d5209eb7e2c8f15f7f74",
+    "semantic_hash": "e34b5b86c017d5209eb7e2c8f15f7f74"
+  },
+  "backend/middleware/auth.js": {
+    "mtime": 1781941813.2345212,
+    "ast_hash": "b75c0fc95e7fbd48f35528dcb9fa8742",
+    "semantic_hash": "b75c0fc95e7fbd48f35528dcb9fa8742"
+  },
+  "backend/package.json": {
+    "mtime": 1781784824.3575492,
+    "ast_hash": "8ade7f0b7c328e73d7b682bea8462601",
+    "semantic_hash": "8ade7f0b7c328e73d7b682bea8462601"
+  },
+  "backend/routes/admin.js": {
+    "mtime": 1781785043.2075331,
+    "ast_hash": "06a973555e60ea0615e1a5a649b4877b",
+    "semantic_hash": "06a973555e60ea0615e1a5a649b4877b"
+  },
+  "backend/routes/analytics.js": {
+    "mtime": 1781785001.119261,
+    "ast_hash": "a94ff8c8b32d6549d6361828991dc67e",
+    "semantic_hash": "a94ff8c8b32d6549d6361828991dc67e"
+  },
+  "backend/routes/auth.js": {
+    "mtime": 1781941813.2355204,
+    "ast_hash": "474173ac54c280a821f0c882856a726a",
+    "semantic_hash": "474173ac54c280a821f0c882856a726a"
+  },
+  "backend/routes/boq.js": {
+    "mtime": 1781784962.193045,
+    "ast_hash": "d6e3404fb28c108674a8d8b507979724",
+    "semantic_hash": "d6e3404fb28c108674a8d8b507979724"
+  },
+  "backend/routes/budget.js": {
+    "mtime": 1781944211.898542,
+    "ast_hash": "a2bb9f6486de98268c658708ce1045a5",
+    "semantic_hash": "a2bb9f6486de98268c658708ce1045a5"
+  },
+  "backend/routes/contracts.js": {
+    "mtime": 1781784916.5529852,
+    "ast_hash": "a55cd3eda4ea201fac7fd0ba7c863ea4",
+    "semantic_hash": "a55cd3eda4ea201fac7fd0ba7c863ea4"
+  },
+  "backend/routes/expenses.js": {
+    "mtime": 1781785029.782677,
+    "ast_hash": "2d47a695dc2448155e149a3b72d90257",
+    "semantic_hash": "2d47a695dc2448155e149a3b72d90257"
+  },
+  "backend/routes/import.js": {
+    "mtime": 1781944211.899537,
+    "ast_hash": "ef221fcfb441b0436886b39d66f0ad48",
+    "semantic_hash": "ef221fcfb441b0436886b39d66f0ad48"
+  },
+  "backend/routes/investors.js": {
+    "mtime": 1781785027.7509227,
+    "ast_hash": "520bcb642187152524cbbfffbde9d5a5",
+    "semantic_hash": "520bcb642187152524cbbfffbde9d5a5"
+  },
+  "backend/routes/organizations.js": {
+    "mtime": 1781784888.7012002,
+    "ast_hash": "3b43220c9b85fba59a6ccc73b13063bd",
+    "semantic_hash": "3b43220c9b85fba59a6ccc73b13063bd"
+  },
+  "backend/routes/projects.js": {
+    "mtime": 1781872717.1892178,
+    "ast_hash": "1aa16d4aa9ca422beedd5336d5fdd0f7",
+    "semantic_hash": "1aa16d4aa9ca422beedd5336d5fdd0f7"
+  },
+  "backend/routes/raBills.js": {
+    "mtime": 1781872717.190217,
+    "ast_hash": "daccac2152ecc4021d5921bbfbb5a594",
+    "semantic_hash": "daccac2152ecc4021d5921bbfbb5a594"
+  },
+  "backend/server.js": {
+    "mtime": 1781944211.9001782,
+    "ast_hash": "478cf0d248cac3e75b27a353a534cf8f",
+    "semantic_hash": "478cf0d248cac3e75b27a353a534cf8f"
+  },
+  "backend/services/analyticsEngine.js": {
+    "mtime": 1781941813.2365193,
+    "ast_hash": "feeeafd5019a776b14d82be044e1e349",
+    "semantic_hash": "feeeafd5019a776b14d82be044e1e349"
+  },
+  "backend/services/budgetEngine.js": {
+    "mtime": 1781944211.900684,
+    "ast_hash": "08e39a0bdc7a837a6cfa9ab8c2db50a1",
+    "semantic_hash": "08e39a0bdc7a837a6cfa9ab8c2db50a1"
+  },
+  "backend/services/excelParser.js": {
+    "mtime": 1781944211.902214,
+    "ast_hash": "72bf244e8ca458055ae6cb34ce9d7e8f",
+    "semantic_hash": "72bf244e8ca458055ae6cb34ce9d7e8f"
+  },
+  "backend/services/importPipeline.js": {
+    "mtime": 1781944211.9032297,
+    "ast_hash": "a7559a41ad545484322e377753755760",
+    "semantic_hash": "a7559a41ad545484322e377753755760"
+  },
+  "backend/setup_budget_schema.js": {
+    "mtime": 1781944211.903829,
+    "ast_hash": "450112de64e923eb23e6b461a6fd250e",
+    "semantic_hash": "450112de64e923eb23e6b461a6fd250e"
+  },
+  "frontend/eslint.config.js": {
+    "mtime": 1780238017.402552,
+    "ast_hash": "3aa4b57d7f08181d86bde52a4dcb7f22",
+    "semantic_hash": "3aa4b57d7f08181d86bde52a4dcb7f22"
+  },
+  "frontend/package.json": {
+    "mtime": 1781785269.8388212,
+    "ast_hash": "502b1396a0d603bf11f1a813ecf6d6c6",
+    "semantic_hash": "502b1396a0d603bf11f1a813ecf6d6c6"
+  },
+  "frontend/src/App.jsx": {
+    "mtime": 1781944211.9068727,
+    "ast_hash": "0aa75e9b259d6331a01672e56de7b8b3",
+    "semantic_hash": "0aa75e9b259d6331a01672e56de7b8b3"
+  },
+  "frontend/src/api/axios.js": {
+    "mtime": 1781944211.9088748,
+    "ast_hash": "e234fcafe0b370a0dc4b510e3bd1df98",
+    "semantic_hash": "e234fcafe0b370a0dc4b510e3bd1df98"
+  },
+  "frontend/src/components/BOQTable.jsx": {
+    "mtime": 1781785449.5738192,
+    "ast_hash": "6d659ad50f6bbd6a0f45a84dca7a98a3",
+    "semantic_hash": "6d659ad50f6bbd6a0f45a84dca7a98a3"
+  },
+  "frontend/src/components/KPICard.jsx": {
+    "mtime": 1781785411.573244,
+    "ast_hash": "3b477e5b6eb24124ca9df8f5ff7398d6",
+    "semantic_hash": "3b477e5b6eb24124ca9df8f5ff7398d6"
+  },
+  "frontend/src/components/OrganizationModal.jsx": {
+    "mtime": 1781846976.504495,
+    "ast_hash": "c6ce6c05aca649b36eb7c0e0e280748a",
+    "semantic_hash": "c6ce6c05aca649b36eb7c0e0e280748a"
+  },
+  "frontend/src/components/ProgressDonut.jsx": {
+    "mtime": 1781785447.553622,
+    "ast_hash": "a327d4447984627c04d39843ee8a9ee0",
+    "semantic_hash": "a327d4447984627c04d39843ee8a9ee0"
+  },
+  "frontend/src/components/RABillSummary.jsx": {
+    "mtime": 1781785494.3636954,
+    "ast_hash": "c05136bf7efb97f441e6925653a52229",
+    "semantic_hash": "c05136bf7efb97f441e6925653a52229"
+  },
+  "frontend/src/components/SandwichView.jsx": {
+    "mtime": 1781941813.2466056,
+    "ast_hash": "f816a2d77f19db6231bf16e38202cf4a",
+    "semantic_hash": "f816a2d77f19db6231bf16e38202cf4a"
+  },
+  "frontend/src/components/Sidebar.jsx": {
+    "mtime": 1781872717.199316,
+    "ast_hash": "205f5868616811f384191060438fdcf3",
+    "semantic_hash": "205f5868616811f384191060438fdcf3"
+  },
+  "frontend/src/main.jsx": {
+    "mtime": 1781785930.2791555,
+    "ast_hash": "e13723e2574429d9a6d849727e3ff695",
+    "semantic_hash": "e13723e2574429d9a6d849727e3ff695"
+  },
+  "frontend/src/pages/AdminPanel.jsx": {
+    "mtime": 1781785921.3634439,
+    "ast_hash": "c4f6b8e4589fedf4c9c4a2ea51612ae3",
+    "semantic_hash": "c4f6b8e4589fedf4c9c4a2ea51612ae3"
+  },
+  "frontend/src/pages/AnalyticsPage.jsx": {
+    "mtime": 1781785722.592092,
+    "ast_hash": "4daa5301cc9204d12dad2c905c422af8",
+    "semantic_hash": "4daa5301cc9204d12dad2c905c422af8"
+  },
+  "frontend/src/pages/BOQPage.jsx": {
+    "mtime": 1781846976.5054953,
+    "ast_hash": "0e2ed8754b6955998ee54e2ecdc03733",
+    "semantic_hash": "0e2ed8754b6955998ee54e2ecdc03733"
+  },
+  "frontend/src/pages/BudgetPage.jsx": {
+    "mtime": 1781944211.910028,
+    "ast_hash": "24357b3a91e50fc8f92ce8b5de6bee1c",
+    "semantic_hash": "24357b3a91e50fc8f92ce8b5de6bee1c"
+  },
+  "frontend/src/pages/CashFlowPage.jsx": {
+    "mtime": 1781785746.1828125,
+    "ast_hash": "71999a73708f4be040ca595cdaa68d06",
+    "semantic_hash": "71999a73708f4be040ca595cdaa68d06"
+  },
+  "frontend/src/pages/CreateProject.jsx": {
+    "mtime": 1781944211.911059,
+    "ast_hash": "fda80f712d1504c563289061af7b3558",
+    "semantic_hash": "fda80f712d1504c563289061af7b3558"
+  },
+  "frontend/src/pages/CreateRABill.jsx": {
+    "mtime": 1781872717.2029862,
+    "ast_hash": "3ae76b4bb0b37dafa96b42513d05279c",
+    "semantic_hash": "3ae76b4bb0b37dafa96b42513d05279c"
+  },
+  "frontend/src/pages/Dashboard.jsx": {
+    "mtime": 1781785545.6936562,
+    "ast_hash": "0c39284084b78c9e9087b93569fc152c",
+    "semantic_hash": "0c39284084b78c9e9087b93569fc152c"
+  },
+  "frontend/src/pages/EditProject.jsx": {
+    "mtime": 1781872717.2039397,
+    "ast_hash": "6320c01f5c0a85003d59a05ca28d41e5",
+    "semantic_hash": "6320c01f5c0a85003d59a05ca28d41e5"
+  },
+  "frontend/src/pages/ExpensesPage.jsx": {
+    "mtime": 1781795052.7347896,
+    "ast_hash": "553486d71e18420277294996128eeee2",
+    "semantic_hash": "553486d71e18420277294996128eeee2"
+  },
+  "frontend/src/pages/ImportPage.jsx": {
+    "mtime": 1781944211.912565,
+    "ast_hash": "7580b77603f583f466192459526f1526",
+    "semantic_hash": "7580b77603f583f466192459526f1526"
+  },
+  "frontend/src/pages/InvestorPage.jsx": {
+    "mtime": 1781785788.684435,
+    "ast_hash": "19f615c7163ad77fa61dae0f361d6bf4",
+    "semantic_hash": "19f615c7163ad77fa61dae0f361d6bf4"
+  },
+  "frontend/src/pages/LoginPage.jsx": {
+    "mtime": 1781785520.6494749,
+    "ast_hash": "97357ee99cdb6549f96b6a37fe162468",
+    "semantic_hash": "97357ee99cdb6549f96b6a37fe162468"
+  },
+  "frontend/src/pages/OrganizationsPage.jsx": {
+    "mtime": 1781785919.3331213,
+    "ast_hash": "1366b96f671a1ac1448d26f25563ccd4",
+    "semantic_hash": "1366b96f671a1ac1448d26f25563ccd4"
+  },
+  "frontend/src/pages/ProjectDashboard.jsx": {
+    "mtime": 1781944211.9135942,
+    "ast_hash": "6580d13df3191d8d41529b3227058e90",
+    "semantic_hash": "6580d13df3191d8d41529b3227058e90"
+  },
+  "frontend/src/pages/ProjectsList.jsx": {
+    "mtime": 1781785884.4525125,
+    "ast_hash": "de5cf22c630a0be7879f64bc4d34ffdf",
+    "semantic_hash": "de5cf22c630a0be7879f64bc4d34ffdf"
+  },
+  "frontend/src/pages/RABillDetail.jsx": {
+    "mtime": 1781872717.2044501,
+    "ast_hash": "9e1ec897339f6f39899618870670595f",
+    "semantic_hash": "9e1ec897339f6f39899618870670595f"
+  },
+  "frontend/src/pages/RABillsList.jsx": {
+    "mtime": 1781872717.205757,
+    "ast_hash": "8ded146ff2542dd5a38829a6e46b23ed",
+    "semantic_hash": "8ded146ff2542dd5a38829a6e46b23ed"
+  },
+  "frontend/vercel.json": {
+    "mtime": 1781872717.205757,
+    "ast_hash": "0db7ccb3aff36e97aa469126e9e17f99",
+    "semantic_hash": "0db7ccb3aff36e97aa469126e9e17f99"
+  },
+  "frontend/vite.config.js": {
+    "mtime": 1781795130.0312662,
+    "ast_hash": "6f49130a3d2a932b86b31953295463c3",
+    "semantic_hash": "6f49130a3d2a932b86b31953295463c3"
+  },
+  "generate_beautiful_template.js": {
+    "mtime": 1781872543.6517596,
+    "ast_hash": "84acf881562a7d4c399007a9dc13373c",
+    "semantic_hash": "84acf881562a7d4c399007a9dc13373c"
+  },
+  "generate_test_files.js": {
+    "mtime": 1781872543.6526678,
+    "ast_hash": "2887f642cfd8c47b972d57fde1e925a1",
+    "semantic_hash": "2887f642cfd8c47b972d57fde1e925a1"
+  },
+  "package.json": {
+    "mtime": 1781872544.446596,
+    "ast_hash": "e4ef5775eba0d4d54a275892a5e1a9b5",
+    "semantic_hash": "e4ef5775eba0d4d54a275892a5e1a9b5"
+  }
+}

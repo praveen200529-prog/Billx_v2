@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import BOQTable from '../components/BOQTable';
+import BOQProgressModal from '../components/BOQProgressModal';
 import { fmtFull, fmtNum, fmt } from '../components/KPICard';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
@@ -36,6 +37,7 @@ export default function BOQPage() {
   const [boqExpenses, setBoqExpenses]   = useState([]);
 
   const [summary, setSummary] = useState(null);
+  const [progressItem, setProgressItem] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -174,7 +176,7 @@ export default function BOQPage() {
         {loading ? (
           <div style={{ padding: 32, textAlign: 'center' }}><div className="loader" /></div>
         ) : (
-          <BOQTable items={filtered} onRowClick={handleRowClick} />
+          <BOQTable items={filtered} onRowClick={handleRowClick} onUpdateProgress={setProgressItem} />
         )}
 
         {!loading && filtered.length === 0 && items.length > 0 && (
@@ -339,6 +341,16 @@ export default function BOQPage() {
           </div>
         </div>
       )}
+      <BOQProgressModal
+        show={!!progressItem}
+        onClose={() => setProgressItem(null)}
+        item={progressItem}
+        projectId={id}
+        onUpdated={(updated) => {
+          setItems(prev => prev.map(i => i.boq_id === updated.boq_id ? { ...i, ...updated } : i));
+          api.get(`/projects/${id}/boq/summary`).then(r => setSummary(r.data.data));
+        }}
+      />
     </div>
   );
 }

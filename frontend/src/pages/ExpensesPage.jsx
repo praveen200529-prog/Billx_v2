@@ -5,7 +5,8 @@ import { fmt, fmtFull } from '../components/KPICard';
 import {
   ResponsiveContainer, PieChart, Pie, Cell, Tooltip
 } from 'recharts';
-import { DollarSign, Plus, X, TrendingDown, Package, Wrench, Users, Truck, AlertTriangle } from 'lucide-react';
+import { DollarSign, Plus, X, TrendingDown, Package, Wrench, Users, Truck, AlertTriangle, Zap } from 'lucide-react';
+import QuickExpenseModal from '../components/QuickExpenseModal';
 
 const EXPENSE_TYPE_COLORS = {
   material:  '#4E79A7',
@@ -56,6 +57,7 @@ export default function ExpensesPage() {
   const [boqItems, setBoqItems] = useState([]);
   const [loading,  setLoading]  = useState(true);
   const [showAdd,  setShowAdd]  = useState(false);
+  const [showQuick, setShowQuick] = useState(false);
   const [typeFilter, setTypeFilter] = useState('');
   const [saving,   setSaving]   = useState(false);
   const [budgetWarning, setBudgetWarning] = useState(null);
@@ -112,9 +114,14 @@ export default function ExpensesPage() {
           <div className="page-title">Project Expenses</div>
           <div className="page-subtitle">Track material, manpower, machinery, logistics and miscellaneous costs</div>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
-          <Plus size={14} /> Add Expense
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn btn-ghost" onClick={() => setShowQuick(true)} style={{ borderColor: 'var(--amber)', color: 'var(--amber)' }}>
+            <Zap size={14} /> Quick Add
+          </button>
+          <button className="btn btn-primary" onClick={() => setShowAdd(true)}>
+            <Plus size={14} /> Add Expense
+          </button>
+        </div>
       </div>
 
       {/* Budget Warning Banner */}
@@ -344,6 +351,13 @@ export default function ExpensesPage() {
           </div>
         </div>
       )}
+      {/* ── Quick Expense Modal ─────────────────────────────── */}
+      <QuickExpenseModal
+        show={showQuick}
+        onClose={() => setShowQuick(false)}
+        projectId={id}
+        onSaved={() => { setShowQuick(false); load(); }}
+      />
     </div>
   );
 }

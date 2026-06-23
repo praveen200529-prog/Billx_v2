@@ -129,4 +129,122 @@ router.get('/:id/boq/:boqId/measurements', verifyToken, async (req, res) => {
   }
 });
 
+// POST /api/projects/:id/boq/:boqId/quick-update — simplified BOQ progress update
+router.post('/:id/boq/:boqId/quick-update', verifyToken, async (req, res) => {
+  const conn = await db.getConnection();
+  await conn.beginTransaction();
+  try {
+    const { id: projectId, boqId } = req.params;
+    const { executed_quantity } = req.body;
+
+    if (executed_quantity === undefined || executed_quantity === null) {
+      conn.release();
+      return res.status(400).json({ success: false, error: 'executed_quantity is required' });
+    }
+
+    const execQty = parseFloat(executed_quantity);
+
+    // Get the BOQ item to find contract_id and unit_rate
+    const [boqRows] = await conn.execute(
+      'SELECT boq_id, contract_id, unit_rate, planned_quantity FROM boq_items WHERE boq_id = ? AND project_id = ?',
+      [boqId, projectId]
+    );
+    if (!boqRows.length) {
+      conn.release();
+      return res.status(404).json({ success: false, error: 'BOQ item not found' });
+    }
+    const boq = boqRows[0];
+    const rate = parseFloat(boq.unit_rate);
+    const newAmount = execQty * rate;
+
+    // Check if there's an existing "progress" RA bill for this project (auto-created for quick updates)
+    const [existingBills] = await conn.execute(
+      `SELECT ra_bill_id FROM ra_bills WHERE project_id = ? AND contract_id = ? AND ra_code = 'PROGRESS-UPDATE' AND stage = 'draft'`,
+      [projectId, boq.contract_id]
+    );
+
+    let raBillId;
+    if (existingBills.length) {
+      raBillId = existingBills[0].ra_bill_id;
+    } else {
+      // Create a new "progress update" RA bill
+      raBillId = uuidv4();
+      const [maxRa] = await conn.execute(
+        'SELECT COALESCE(MAX(ra_number), 0) + 1 AS next_ra FROM ra_bills WHERE project_id = ?',
+        [projectId]
+      );
+      await conn.execute(
+        `INSERT INTO ra_bills (ra_bill_id, project_id, contract_id, ra_number, ra_code, stage, prepared_by)
+         VALUES (?, ?, ?, ?, 'PROGRESS-UPDATE', 'draft', 'Quick Update')`,
+        [raBillId, projectId, boq.contract_id, maxRa[0].next_ra]
+      );
+    }
+
+    // Check if this BOQ item already has an entry in this RA bill
+    const [existingItems] = await conn.execute(
+      'SELECT ra_item_id, qty_upto_previous FROM ra_bill_items WHERE ra_bill_id = ? AND boq_id = ?',
+      [raBillId, boqId]
+    );
+
+    if (existingItems.length) {
+      // Update existing entry
+      const prev = parseFloat(existingItems[0].qty_upto_previous) || 0;
+      await conn.execute(
+        `UPDATE ra_bill_items SET 
+         qty_upto_date = ?, qty_this_bill = ?, 
+         amount_upto_date = ?, amount_this_bill = ?,
+         unit_rate = ?,
+         qty_diff_from_boq = ?, amount_diff_from_boq = ?
+         WHERE ra_item_id = ?`,
+        [execQty, execQty - prev, newAmount, (execQty - prev) * rate, rate,
+         execQty - parseFloat(boq.planned_quantity), newAmount - (parseFloat(boq.planned_quantity) * rate),
+         existingItems[0].ra_item_id]
+      );
+    } else {
+      // Get previous executed quantity from other RA bills
+      const [prevRows] = await conn.execute(
+        'SELECT COALESCE(MAX(qty_upto_date), 0) AS prev_qty FROM ra_bill_items WHERE boq_id = ? AND ra_bill_id != ?',
+        [boqId, raBillId]
+      );
+      const prevQty = parseFloat(prevRows[0].prev_qty) || 0;
+
+      // Insert new entry
+      const raItemId = uuidv4();
+      await conn.execute(
+        `INSERT INTO ra_bill_items 
+         (ra_item_id, ra_bill_id, boq_id, qty_upto_date, qty_upto_previous, qty_this_bill,
+          amount_upto_date, amount_upto_previous, amount_this_bill,
+          qty_diff_from_boq, amount_diff_from_boq, unit_rate)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [raItemId, raBillId, boqId, execQty, prevQty, execQty - prevQty,
+         newAmount, prevQty * rate, (execQty - prevQty) * rate,
+         execQty - parseFloat(boq.planned_quantity), newAmount - (parseFloat(boq.planned_quantity) * rate),
+         rate]
+      );
+    }
+
+    // Recalculate RA bill totals
+    await conn.execute(
+      `UPDATE ra_bills SET
+       basic_amount_this_bill = (SELECT COALESCE(SUM(amount_this_bill),0) FROM ra_bill_items WHERE ra_bill_id=?),
+       basic_amount_upto_date = (SELECT COALESCE(SUM(amount_upto_date),0) FROM ra_bill_items WHERE ra_bill_id=?)
+       WHERE ra_bill_id=?`,
+      [raBillId, raBillId, raBillId]
+    );
+
+    await conn.commit();
+    conn.release();
+
+    // Return updated BOQ progress
+    const [progress] = await db.execute(
+      'SELECT * FROM v_boq_progress WHERE boq_id = ?', [boqId]
+    );
+    res.json({ success: true, data: progress[0] });
+  } catch (err) {
+    await conn.rollback();
+    conn.release();
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 module.exports = router;

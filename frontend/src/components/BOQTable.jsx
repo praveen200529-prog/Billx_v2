@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Activity } from 'lucide-react';
+import { ChevronDown, ChevronUp, Activity, TrendingUp } from 'lucide-react';
 import { fmtFull, fmtNum } from './KPICard';
 
 const STATUS_CLASS = {
@@ -9,7 +9,7 @@ const STATUS_CLASS = {
   'Exceeded BOQ': 'badge-red',
 };
 
-export default function BOQTable({ items = [], onRowClick, showMeasurements = false }) {
+export default function BOQTable({ items = [], onRowClick, onUpdateProgress, showMeasurements = false }) {
   const [sortCol, setSortCol] = useState('planned_amount');
   const [sortDir, setSortDir] = useState('desc');
 
@@ -51,6 +51,7 @@ export default function BOQTable({ items = [], onRowClick, showMeasurements = fa
             {th('BOQ Amount', 'planned_amount')}
             {th('Exec Amount', 'executed_amount')}
             <th>Status</th>
+            {onUpdateProgress && <th style={{ width: 60 }}>Action</th>}
           </tr>
         </thead>
         <tbody>
@@ -112,6 +113,18 @@ export default function BOQTable({ items = [], onRowClick, showMeasurements = fa
                     {item.status}
                   </span>
                 </td>
+                {onUpdateProgress && (
+                  <td>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      style={{ padding: '2px 8px', height: 24, fontSize: 10, color: 'var(--green)', borderColor: 'rgba(16,185,129,0.3)' }}
+                      onClick={(e) => { e.stopPropagation(); onUpdateProgress(item); }}
+                      title="Quick update executed quantity"
+                    >
+                      <TrendingUp size={11} /> Update
+                    </button>
+                  </td>
+                )}
               </tr>
             );
           })}
